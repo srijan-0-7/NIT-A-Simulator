@@ -384,6 +384,27 @@ body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,
 @media(pointer:coarse){#snowHud span{display:none}#snowHud button{display:block}#snowHud{bottom:170px}}
 #snowSplat{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(circle at 38% 42%,#fff 0 9%,#ffffffcc 12%,transparent 22%),radial-gradient(circle at 63% 58%,#fff 0 6%,#ffffffbb 9%,transparent 16%),radial-gradient(circle at 50% 30%,#ffffffd0 0 4%,transparent 10%)}
 #snowSplat.on{animation:snowSplat 1.8s ease-out}@keyframes snowSplat{0%{opacity:1}60%{opacity:.85}100%{opacity:0}}
+/* ---- campus chat (src/campus.js) ---- */
+#cc{position:fixed;left:12px;bottom:72px;width:min(440px,72vw);z-index:9;color:#f4f4ef;font:13px/1.35 "Segoe UI",Arial,sans-serif;pointer-events:none}
+#ccLog{display:flex;flex-direction:column;gap:2px;max-height:34vh;overflow:hidden}
+#ccLog div{align-self:flex-start;max-width:100%;background:#0b111fbf;padding:3px 9px;border-radius:5px;overflow-wrap:anywhere;transition:opacity 1.6s}
+#ccLog div.old{opacity:0}
+#ccLog div.sys{color:#ffd76a;font-style:italic}
+#ccLog b{color:#cafa46;font-weight:700}
+#ccLog i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;margin-right:6px;border-radius:3px;background:#43b3ff;color:#06101f}
+#ccLog i[data-ch=Nearby]{background:#39efbb}#ccLog i[data-ch=Party]{background:#b78aff}
+#ccBar{display:none;margin-top:5px;gap:4px}
+#ccBar select,#ccBar input{font:13px "Segoe UI",Arial,sans-serif;color:#fff;background:#0b111fee;border:2px solid #cafa46;border-radius:6px;padding:6px 8px}
+#ccBar input{flex:1;min-width:0;outline:none}
+#ccBar select{border-color:#3b4a66}
+#ccBtn{display:none;pointer-events:auto;margin-top:5px;background:#0b111fdd;color:#fff;border:2px solid #3b4a66;border-radius:8px;padding:6px 12px;font:700 12px "Segoe UI",sans-serif}
+body.chatting #cc{pointer-events:auto}
+body.chatting #ccLog{overflow-y:auto;background:#05080fa6;border-radius:8px;padding:4px}
+body.chatting #ccLog div.old{opacity:1}
+body.chatting #ccBar{display:flex}
+body.sv #cc{bottom:276px}
+body.lk #cc,body.clean #cc,body.touring #cc,body.gaming #cc{display:none}
+@media(pointer:coarse){#cc{bottom:auto;top:64px;width:min(360px,80vw)}#ccBtn{display:inline-block}body.chatting #ccBtn{display:none}body.sv #cc{bottom:auto}}
 /* ---------- survival / creative layer (src/survival/sv.css) ---------- */
 #intro #launch #svNew{height:calc(var(--u)*1.84);font-size:calc(var(--u)*.92);color:#ffd0c8}
 #intro #launch #svNew[hidden]{display:none}
@@ -1349,7 +1370,7 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
   if(current&&e.code==='Escape'){quitLive();return}
   if(current&&!game)return;
-  if(!game&&ready&&(e.code==='KeyO'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();openClub(e.code==='Enter'?'messages':'squad');return}
+  if(!game&&ready&&e.code==='KeyO'&&e.target.tagName!=='BUTTON'){e.preventDefault();openClub('squad');return}
   if($('intro').classList.contains('show'))return;
   keys[e.code]=true;
   if(game){gameKey(e,true);return}
@@ -1397,7 +1418,7 @@ addEventListener('touchend',e=>{for(const t of e.changedTouches){if(t.identifier
 for(const[id,set]of[['tUp',v=>tUp=v],['tDown',v=>tDown=v]]){const b=$(id);b.addEventListener('touchstart',e=>{set(true);e.preventDefault()},{passive:false});b.addEventListener('touchend',()=>set(false));b.addEventListener('mousedown',()=>set(true));b.addEventListener('mouseup',()=>set(false))}
 
 // ---------- panels ----------
-function panelOpen(){return SV.ui()||lkClient.active||kp.opened()||club.open||$('games').classList.contains('show')||$('places').classList.contains('show')||$('mapbox').classList.contains('show')||$('intro').classList.contains('show')||$('gStart').classList.contains('show')||$('gOver').classList.contains('show')}
+function panelOpen(){return SV.ui()||document.body.classList.contains('chatting')||lkClient.active||kp.opened()||club.open||$('games').classList.contains('show')||$('places').classList.contains('show')||$('mapbox').classList.contains('show')||$('intro').classList.contains('show')||$('gStart').classList.contains('show')||$('gOver').classList.contains('show')}
 function closePanels(){for(const id of['places','mapbox','games'])$(id).classList.remove('show');$('bPlaces').classList.remove('on');$('bMap').classList.remove('on')}
 function showIntro(v){if(v&&SV.on){SV.pause(true);return}if(!v)home.leave();if(v&&started)$('tag').textContent='Resume your session or choose a new destination.';$('intro').classList.toggle('show',v);if(v)$('go').textContent='Back to campus'}
 function toggleFly(){player.fly=!player.fly;player.v.set(0,0,0);if(player.fly)player.p.y+=EYE;else player.p.y-=EYE;$('bFly').textContent=player.fly?'Flying':'Walking';$('bFly').classList.toggle('on',player.fly)}
@@ -2418,7 +2439,7 @@ function receive(d){
  }
  if(d.t==='positions')for(const [i,v] of Object.entries(d.v)){const a=avatars.get(i);if(a){a.target.set(...v.slice(0,3));a.yaw=v[3]}}
  if(d.t==='emote'){const a=avatars.get(d.i);if(a){a.e=d.e;a.until=performance.now()+3700}else if(d.i===myId)note(d.e+' · visible to your room')}
- if(d.t==='chat'){const f=$('feed');line(f,'['+d.ch+'] '+d.name+'  ·  '+d.text);if(f.children.length>60)f.firstChild.remove();f.scrollTop=f.scrollHeight;if(!club.open)note(d.name+' · '+d.text.slice(0,70))}
+ if(d.t==='chat'){const f=$('feed');line(f,'['+d.ch+'] '+d.name+'  ·  '+d.text);if(f.children.length>60)f.firstChild.remove();f.scrollTop=f.scrollHeight;campusChat.room(d)}
  if(d.t==='invite'){
   const row=line($('requests'),d.name+' · '+(d.k==='party'?'Party invite':d.k==='visit'?'Wants to teleport to you':GAMES[d.k].title+(d.cup?' · Knockout cup':' · '+d.size+' players')));
   btn(row,'Accept',()=>{post('accept',{key:d.key});row.remove()});btn(row,'Decline',()=>row.remove());setTimeout(()=>row.remove(),30000);note('Invite from '+d.name+' · press O to respond')
@@ -4375,6 +4396,71 @@ const snowPark=(()=>{
   if(d.t==='snowhit'){splat.classList.remove('on');void splat.offsetWidth;splat.classList.add('on');sfx('thud');note('❄ '+(d.by||'Someone')+' got you with a snowball!')}}
  addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||!can())return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;e.preventDefault();e.stopImmediatePropagation();toss()},true);
  return{frame,net,inPark}})();
+// ---------- campus chat: one open channel for everyone on this server, in any mode ----------
+// Explore, Survival, Creative, the sports and the title screen all see it. Once you join a room, Room, Nearby and
+// Party ride along as extra channels in the same box (Tab switches). Enter opens it, Esc closes it, /name Foo renames you.
+// It needs the Python server (/campus); on a static host it gives up quietly after a few tries.
+const campusChat=(()=>{
+ const box=document.createElement('div');box.id='cc';
+ box.innerHTML='<div id="ccLog" role="log" aria-live="polite"></div><form id="ccBar" autocomplete="off"><select id="ccCh" aria-label="Channel"><option>Campus</option></select><input id="ccIn" maxlength="180" aria-label="Chat message" enterkeyhint="send"></form><button id="ccBtn" type="button" aria-label="Open chat">Chat</button>';
+ document.body.appendChild(box);
+ const log=$('ccLog'),bar=$('ccBar'),input=$('ccIn'),ch=$('ccCh');
+ let ws=null,state='off',tries=0,online=0,open=false,wasLocked=false;
+ function add(name,text,tag,sys){
+  const d=document.createElement('div');if(sys)d.className='sys';
+  if(tag){const i=document.createElement('i');i.textContent=tag;i.dataset.ch=tag;d.append(i)}
+  if(name){const b=document.createElement('b');b.textContent=name;d.append(b,' ')}
+  d.append(text);log.append(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+  setTimeout(()=>d.classList.add('old'),15000)}
+ function hint(){input.placeholder=state==='on'?`Campus · ${online} online · Enter sends · Tab channel · Esc closes`:'Campus chat needs the game server'}
+ function connect(){
+  if(ws||!/^https?:$/.test(location.protocol))return;state='connecting';
+  const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/campus');
+  s.onopen=()=>{state='on';tries=0;const n=(preference('nick')||'').trim();if(n)s.send(JSON.stringify({op:'name',name:n}));hint()};
+  s.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}
+   if(d.t==='hist'){online=d.n;log.replaceChildren();for(const l of d.lines)add(l.name,l.text);for(const x of log.children)x.classList.add('old')}
+   else if(d.t==='msg')add(d.name,d.text);
+   else if(d.t==='online')online=d.n;
+   else if(d.t==='name')add('','Your campus name is '+d.name,'',true);
+   else if(d.t==='err')add('',d.text,'',true);
+   hint()};
+  // a server that dropped keeps being retried; a host with no /campus is left alone after three tries
+  s.onclose=()=>{ws=null;const was=state;state='off';hint();if(was==='on'||++tries<3)setTimeout(connect,Math.min(60000,2000*2**tries))}}
+ function channels(){
+  const want=['Campus',...(myId?['Room','Nearby','Party']:[])];
+  if([...ch.options].map(o=>o.value).join()!==want.join()){const v=ch.value;ch.replaceChildren(...want.map(w=>new Option(w)));ch.value=want.includes(v)?v:'Campus'}
+  ch.hidden=want.length<2}
+ const can=()=>ready&&!game&&!tour&&!lkClient.active&&!club.open&&!kp.opened()&&!(SV.on&&SV.ui())&&!document.body.classList.contains('clean');
+ function show(){
+  if(open||!can())return;open=true;document.body.classList.add('chatting');channels();hint();
+  wasLocked=locked;if(locked)document.exitPointerLock();for(const k in keys)keys[k]=false;
+  input.focus();log.scrollTop=log.scrollHeight;if(!ws)connect()}
+ function hide(relock){
+  if(!open)return;open=false;document.body.classList.remove('chatting');input.blur();
+  if(relock&&wasLocked&&!isTouch&&started)canvas.requestPointerLock()}
+ bar.onsubmit=e=>{e.preventDefault();const text=input.value.trim();input.value='';
+  if(text.startsWith('/name ')){const n=text.slice(6).trim().slice(0,16);remember('nick',n);if($('nick'))$('nick').value=n;
+   if(ws?.readyState===1)ws.send(JSON.stringify({op:'name',name:n}));else add('','Saved. It applies when campus chat connects.','',true)}
+  else if(text){const c=ch.value;
+   if(c==='Campus'){if(ws?.readyState===1)ws.send(JSON.stringify({op:'say',text}));else{add('','Campus chat is offline. It needs the game server.','',true);connect()}}
+   else post('chat',{text,ch:c})}
+  hide(true)};
+ ch.onchange=()=>input.focus();
+ input.addEventListener('blur',()=>setTimeout(()=>{if(open&&document.activeElement!==input&&document.activeElement!==ch)hide(false)},0));
+ $('ccBtn').onclick=()=>open?hide(false):show();
+ // capture phase, ahead of the survival layer: Enter opens; while typing no key reaches the game
+ addEventListener('keydown',e=>{
+  if(open){
+   if(e.target!==input&&e.target!==ch)return;
+   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();hide(true);return}
+   if(e.code==='Tab'){e.preventDefault();e.stopImmediatePropagation();if(ch.options.length>1)ch.selectedIndex=(ch.selectedIndex+1)%ch.options.length;input.focus();return}
+   e.stopImmediatePropagation();return}
+  if(e.code!=='Enter'&&e.code!=='NumpadEnter'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||t==='BUTTON')return;
+  if(!can())return;e.preventDefault();e.stopImmediatePropagation();show()},true);
+ connect();
+ return{get open(){return open},show,hide,room(d){add(d.name,d.text,d.ch)}};
+})();
 
 // ======== survival and creative modes (src/survival) ========
 const SV=(()=>{

@@ -42,7 +42,8 @@ See [the winter update plan](docs/WINTER-UPDATE-PLAN.md).
 
 ## What's playable
 
-- Explore with guest avatars, room and party chat, emotes and teleport requests.
+- Talk to everyone on the server in campus chat (Enter) from any mode, with room, nearby and party chat once you join a room.
+- Explore with guest avatars, emotes and teleport requests.
 - Play live badminton, volleyball or table tennis. Watch courts, request a rematch or organize a cup.
 - Compare individual scores or times in basketball, swimming, cricket, penalties and gym events.
 

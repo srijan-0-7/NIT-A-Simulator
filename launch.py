@@ -26,7 +26,7 @@ async def launch():
             with urllib.request.urlopen(url+'/world.json',timeout=6) as resp:
                 return resp.read()==(server.ROOT/'world.json').read_bytes()
         try:
-            async with asyncio.timeout(75):
+            async with asyncio.timeout(360):
                 while line:=await proc.stdout.readline():
                     msg=line.decode(errors='replace')
                     match=re.search(r'https://[a-z0-9-]+\.trycloudflare\.com\b',msg)
@@ -34,8 +34,9 @@ async def launch():
                         if 'ERR' in msg or 'failed' in msg:print(msg)
                         continue
                     url=match.group()
-                    for _ in range(10):
-                        await asyncio.sleep(2)
+                    print('Tunnel created, waiting for its address to go live (can take a few minutes):',url,flush=True)
+                    for _ in range(60):
+                        await asyncio.sleep(5)
                         try:
                             if await asyncio.to_thread(verify,url):break
                         except OSError:pass

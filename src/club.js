@@ -56,7 +56,7 @@ function receive(d){
  }
  if(d.t==='positions')for(const [i,v] of Object.entries(d.v)){const a=avatars.get(i);if(a){a.target.set(...v.slice(0,3));a.yaw=v[3]}}
  if(d.t==='emote'){const a=avatars.get(d.i);if(a){a.e=d.e;a.until=performance.now()+3700}else if(d.i===myId)note(d.e+' · visible to your room')}
- if(d.t==='chat'){const f=$('feed');line(f,'['+d.ch+'] '+d.name+'  ·  '+d.text);if(f.children.length>60)f.firstChild.remove();f.scrollTop=f.scrollHeight;if(!club.open)note(d.name+' · '+d.text.slice(0,70))}
+ if(d.t==='chat'){const f=$('feed');line(f,'['+d.ch+'] '+d.name+'  ·  '+d.text);if(f.children.length>60)f.firstChild.remove();f.scrollTop=f.scrollHeight;campusChat.room(d)}
  if(d.t==='invite'){
   const row=line($('requests'),d.name+' · '+(d.k==='party'?'Party invite':d.k==='visit'?'Wants to teleport to you':GAMES[d.k].title+(d.cup?' · Knockout cup':' · '+d.size+' players')));
   btn(row,'Accept',()=>{post('accept',{key:d.key});row.remove()});btn(row,'Decline',()=>row.remove());setTimeout(()=>row.remove(),30000);note('Invite from '+d.name+' · press O to respond')

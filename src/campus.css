@@ -1,0 +1,21 @@
+/* ---- campus chat (src/campus.js) ---- */
+#cc{position:fixed;left:12px;bottom:72px;width:min(440px,72vw);z-index:9;color:#f4f4ef;font:13px/1.35 "Segoe UI",Arial,sans-serif;pointer-events:none}
+#ccLog{display:flex;flex-direction:column;gap:2px;max-height:34vh;overflow:hidden}
+#ccLog div{align-self:flex-start;max-width:100%;background:#0b111fbf;padding:3px 9px;border-radius:5px;overflow-wrap:anywhere;transition:opacity 1.6s}
+#ccLog div.old{opacity:0}
+#ccLog div.sys{color:#ffd76a;font-style:italic}
+#ccLog b{color:#cafa46;font-weight:700}
+#ccLog i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;margin-right:6px;border-radius:3px;background:#43b3ff;color:#06101f}
+#ccLog i[data-ch=Nearby]{background:#39efbb}#ccLog i[data-ch=Party]{background:#b78aff}
+#ccBar{display:none;margin-top:5px;gap:4px}
+#ccBar select,#ccBar input{font:13px "Segoe UI",Arial,sans-serif;color:#fff;background:#0b111fee;border:2px solid #cafa46;border-radius:6px;padding:6px 8px}
+#ccBar input{flex:1;min-width:0;outline:none}
+#ccBar select{border-color:#3b4a66}
+#ccBtn{display:none;pointer-events:auto;margin-top:5px;background:#0b111fdd;color:#fff;border:2px solid #3b4a66;border-radius:8px;padding:6px 12px;font:700 12px "Segoe UI",sans-serif}
+body.chatting #cc{pointer-events:auto}
+body.chatting #ccLog{overflow-y:auto;background:#05080fa6;border-radius:8px;padding:4px}
+body.chatting #ccLog div.old{opacity:1}
+body.chatting #ccBar{display:flex}
+body.sv #cc{bottom:276px}
+body.lk #cc,body.clean #cc,body.touring #cc,body.gaming #cc{display:none}
+@media(pointer:coarse){#cc{bottom:auto;top:64px;width:min(360px,80vw)}#ccBtn{display:inline-block}body.chatting #ccBtn{display:none}body.sv #cc{bottom:auto}}

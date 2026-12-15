@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist' / 'NITA-After-Hours'
-SHIP = ['server.py', 'lockdown.py', 'tree.py', 'launch.py', 'Play.cmd', 'Host-Friends.cmd',
+SHIP = ['server.py', 'lockdown.py', 'tree.py', 'campus.py', 'launch.py', 'Play.cmd', 'Host-Friends.cmd',
         'README.md', 'START-HERE.md', 'THREE-LICENSE.txt']
 SITE = ['index.html', 'three.js', 'world.json', 'map.jpg']
 

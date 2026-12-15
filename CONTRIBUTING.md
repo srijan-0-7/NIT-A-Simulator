@@ -15,6 +15,7 @@ Fork the repository if you do not have write access. Clone your fork, create a b
 | dev/cdp.mjs, dev/tests/ | Headless-Chrome browser tests for Survival, Creative and the viewer |
 | src/home.js, src/home.css, src/fonts/ | Title screen: block logo, pixel icons, button textures and the rotating landmark backdrop |
 | server.py | Room state, WebSocket events and match rules |
+| src/campus.js, src/campus.css, campus.py | Campus chat: the server-wide channel, with room channels folded into the same box |
 | build/build.py, build/club.py, build/survival.py | Assemble the browser client |
 | site/ | Generated page, library, map and 64 terrain tiles |
 | pipeline/, data/ | World conversion scripts and source data |

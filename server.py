@@ -1,5 +1,5 @@
 """NITA After Hours. Single-process, in-memory social rooms and live courts."""
-import tree
+import tree, campus
 import asyncio, base64, json, math, secrets, time, re, os, mimetypes, sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -17,7 +17,7 @@ def send(socks,t,**data):
     broadcast(list(socks),json.dumps(dict(t=t,**data),separators=(',',':')))
 def asset(ws,req):
     path=urlsplit(req.path).path
-    if path in ('/live','/tree'):
+    if path in ('/live','/tree','/campus'):
         if urlsplit(req.headers.get('Origin','')).netloc!=req.headers.get('Host'):return ws.respond(403,'Origin')
         return
     name=path[1:] or 'index.html'
@@ -187,6 +187,7 @@ class Room:
             else:self.rally(m)
 
 tree_store=None
+campus_chat=campus.Campus()
 def get_tree():
     global tree_store
     if tree_store is None:tree_store=tree.database()
@@ -195,6 +196,8 @@ def get_tree():
 async def connect(ws):
     if urlsplit(ws.request.path).path=='/tree':
         return await get_tree().session(ws)
+    if urlsplit(ws.request.path).path=='/campus':
+        return await campus_chat.session(ws)
     room=None
     try:
         d=json.loads(await asyncio.wait_for(ws.recv(),8))

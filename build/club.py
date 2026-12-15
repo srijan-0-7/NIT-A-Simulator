@@ -13,17 +13,17 @@ def integrate(s,root):
     sub('fogFar,fogDepth','fogFar,vFogDepth')
     sub('setupBloom();','')
     font=lambda w:base64.b64encode((Path(root)/'src'/'fonts'/f'pixelify-sans-latin-{w}-normal.woff2').read_bytes()).decode()
-    sub('</style>',src('club.css')+src('tree.css')+src('home.css').replace('__PX400__',font(400)).replace('__PX700__',font(700))+src('lockdown/lockdown.css')+src('winter.css')+'</style>')
+    sub('</style>',src('club.css')+src('tree.css')+src('home.css').replace('__PX400__',font(400)).replace('__PX700__',font(700))+src('lockdown/lockdown.css')+src('winter.css')+src('campus.css')+'</style>')
     s=s[:s.index('<div id="intro"')]+src('club.html')+s[s.index('<div id="keys">'):]
     sub('</div>\n</div>\n<div id="gHud">','</div>\n</details></div>'+src('lobby.html')+src('tree.html')+src('lockdown/lockdown.html')+'<div id="gHud">')
     sub('<div id="tools">','<div id="tools"><button id="network" title="O">Online</button><button id="more">More</button>')
-    sub('function status(t)',src('club.js')+src('tree.js')+src('home.js')+''.join(src('lockdown/'+f) for f in ['lk_maps.js','lk_sim.js','lk_bots.js','lk_view.js','lk_tasks.js','lk_ui.js'])+src('snow.js')+'\nfunction status(t)')
-    sub("function panelOpen(){return ","function panelOpen(){return lkClient.active||kp.opened()||club.open||")
+    sub('function status(t)',src('club.js')+src('tree.js')+src('home.js')+''.join(src('lockdown/'+f) for f in ['lk_maps.js','lk_sim.js','lk_bots.js','lk_view.js','lk_tasks.js','lk_ui.js'])+src('snow.js')+src('campus.js')+'\nfunction status(t)')
+    sub("function panelOpen(){return ","function panelOpen(){return document.body.classList.contains('chatting')||lkClient.active||kp.opened()||club.open||")
     sub("if(e.target.tagName==='SELECT')return;", """if(club.open||lkClient.active)return;
   if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
   if(current&&e.code==='Escape'){quitLive();return}
   if(current&&!game)return;
-  if(!game&&ready&&(e.code==='KeyO'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();openClub(e.code==='Enter'?'messages':'squad');return}
+  if(!game&&ready&&e.code==='KeyO'&&e.target.tagName!=='BUTTON'){e.preventDefault();openClub('squad');return}
   if($('intro').classList.contains('show'))return;""")
     sub('function endGame(quiet){const G=game;',"""function endGame(quiet){if(current){quitLive();return}$('gOut').textContent='Leave court';const G=game;""")
     sub("if(game)startGame(game.v,game.lv)","if(game&&!current)startGame(game.v,game.lv)")

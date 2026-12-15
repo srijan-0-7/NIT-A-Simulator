@@ -12,7 +12,7 @@ Extract the whole ZIP. Use Python 3.11 or later on the host. Python 3.12 was tes
 
 ## First match
 
-Choose Play with friends, choose a name, jersey, hair, department and hall, then join CAMPUS or create a private code. O opens People. Enter opens chat. Nearby reaches 40 blocks. Visit requests require the other player's acceptance. With the cursor locked, Esc returns to the menu. Map, Places, Sports and the sunset tour are also available there.
+Choose Play with friends, choose a name, jersey, hair, department and hall, then join CAMPUS or create a private code. O opens People. Enter opens chat; Tab switches between Campus, Room, Nearby and Party. Nearby reaches 40 blocks. Visit requests require the other player's acceptance. With the cursor locked, Esc returns to the menu. Map, Places, Sports and the sunset tour are also available there.
 
 Under People choose a sport and Challenge. Accept within 30 seconds. Both courts must load. For live events, press Space or click when the ring turns green. Shift or right click plays short. Aim with A or D. On mobile use the touch controls. Players run automatically. The first side to seven wins. Missed serves time out. Use Esc or Leave Court to withdraw. Watch an active court under Matches.
 
@@ -68,6 +68,16 @@ The first player in an online match hosts it: their browser runs the game and th
 If the host leaves, the match ends. The host's browser knows every role, so play with people you trust.
 Run `node dev/lockdown_sim.js 200` for bot-only regression matches and `python -B -m unittest test_lockdown`
 for the matchmaking tests.
+
+## Campus chat
+
+* Campus chat is one channel for everyone on this server, whatever they are doing: exploring, in Survival or Creative,
+  playing a sport, in any room or in none. Press Enter to open it, Enter to send, Esc to close. Phones get a Chat button.
+* Once you join a room, Tab switches the same box between Campus, Room, Nearby and Party.
+* Your name comes from the Play with friends profile. Type `/name Something` in the chat to change it.
+* Messages live in server memory only. New arrivals see the last 40. One line a second, links are blocked, and it is
+  hidden during Lockdown, matches and photo mode. It needs the Python server: static hosts have no campus chat.
+* There is no moderation beyond those limits. Keep it to friends, as with room chat.
 
 ## Survival and Creative
 
