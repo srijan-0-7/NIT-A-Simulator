@@ -5,16 +5,18 @@
 <div id="kpTime"></div>
 <div id="kpLive" role="status">Joining the tree…</div>
 <section id="kpBrowse">
-<div class="kpRow"><button id="kpAdd">+ Hang a message</button><select id="kpArchive" aria-label="View year"></select></div>
+<div class="kpRow"><button id="kpAdd">+ Hang a message</button><select id="kpArchive" aria-label="View year" hidden></select></div>
 <div class="kpRow"><button id="kpLeft" aria-label="Rotate left">↶</button><span id="kpCount"></span><button id="kpRight" aria-label="Rotate right">↷</button></div>
 <div id="kpList"></div>
-<div class="kpRow"><button id="kpPrev">Newer</button><button id="kpNext">Older</button></div>
+<div class="kpRow"><button id="kpPrev" hidden>Newer</button><button id="kpNext" hidden>Older</button></div>
 </section>
 <form id="kpWrite" hidden>
 <p>Pick an ornament</p><div id="kpKinds"></div>
 <textarea maxlength="180" id="kpBody" rows="3" required aria-label="Message" placeholder="Leave a little piece of campus life…"></textarea>
-<label><input type="checkbox" id="kpAnon" checked> Post anonymously</label>
-<input type="text" id="kpName" placeholder="Display name" aria-label="Display name" maxlength="24" hidden>
+<p>Sign as</p>
+<div class="kpRow kpWho" role="radiogroup" aria-label="Sign as"><label><input type="radio" name="kpWho" id="kpUseName" value="name"> My name</label><label><input type="radio" name="kpWho" id="kpAnon" value="anon"> Anonymous</label></div>
+<input type="text" id="kpName" placeholder="Your name (real or nickname)" aria-label="Your name" maxlength="24" hidden>
+<label class="kpBranch">Branch<select id="kpBranch" aria-label="Branch"><option value="">Choose your branch</option><option>CSE</option><option>ECE</option><option>EE</option><option>EIE</option><option>ME</option><option>CE</option><option>ChE</option><option>BT</option><option>PE</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>MBA</option><option>Faculty/Staff</option><option>Alumni</option><option>Other</option></select></label>
 <p>Visible to the whole campus, including other rooms. Saved in the yearly archive. Anyone can read gift notes. Leave out private details.</p>
 <div class="kpRow"><button type="button" class="kpBack">Cancel</button><button id="kpSend">Hang on tree</button></div>
 </form>

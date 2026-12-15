@@ -22,7 +22,7 @@ function fairyPoints(pts,pal){const P=[],C=[],F=[];pts.forEach((p,i)=>{P.push(..
   const m=new THREE.Points(g,fairyMat);m.renderOrder=5;m.frustumCulled=false;return m}
 function sag(a,b,n,drop){const out=[];for(let i=0;i<=n;i++){const t=i/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-drop*4*t*(1-t),a[2]+(b[2]-a[2])*t])}return out}
 // a blocky Christmas tree with lights, ornaments, a star and presents
-function xmasTree(x,y,z,H,big){const g=new THREE.Group(),b=MB(),lights=[],tiers=Math.round(H/1.6),R=H*.34;
+function xmasTree(x,y,z,H,big,keep){const g=new THREE.Group(),b=MB(),lights=[],tiers=Math.round(H/1.6),R=H*.34;
   b.box(x-.35,y,z-.35,x+.35,y+1.1,z+.35,0x5b3a22);
   for(let i=0;i<tiers;i++){const t=i/tiers,r=R*(1-t)+.35,y0=y+.9+i*(H-1.6)/tiers,h=(H-1.6)/tiers*1.15,c=i%2?0x1f6b3a:0x175a30;
     b.box(x-r,y0,z-r*.55,x+r,y0+h,z+r*.55,c);b.box(x-r*.55,y0,z-r,x+r*.55,y0+h,z+r,c);b.box(x-r*.82,y0+h*.35,z-r*.82,x+r*.82,y0+h,z+r*.82,i%2?0x1a6233:0x22733e);
@@ -36,7 +36,8 @@ function xmasTree(x,y,z,H,big){const g=new THREE.Group(),b=MB(),lights=[],tiers=
       b.box(gx-w,y,gz-w,gx+w,y+h,gz+w,c);b.box(gx-w-.01,y,gz-.06,gx+w+.01,y+h+.01,gz+.06,0xffd34d);b.box(gx-.06,y,gz-w-.01,gx+.06,y+h+.01,gz+w+.01,0xffd34d)}}
   const tm=b.mesh(litMat());g.add(tm);g.add(fairyPoints(lights));
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd060,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));halo.position.set(x,top+s*2.5,z);halo.scale.setScalar(H*.55);g.add(halo);
-  xmas.add(g);decor(g);return{top:[x,top+s*2.5,z]}}
+  // the Knowledge Park tree is the Tree of NITA: it stays up even with the festive layer off
+  (keep?scene:xmas).add(g);decor(g);return{top:[x,top+s*2.5,z]}}
 function xmasSign(lines,x,y,z,yaw,w=7,h=1.6,gy=y-h/2-2.2){const q=textPlane(lines,{w,h,bg:'#7a1414',fg:'#ffe7a3',font:'48px Silkscreen, monospace',px:768});q.position.set(x,y,z);q.rotation.y=yaw;
   const g=new THREE.Group();g.add(q);const b=MB(),c=Math.cos(yaw),s=Math.sin(yaw);for(const k of[-1,1]){const px=x+c*k*(w/2-.3),pz=z-s*k*(w/2-.3);b.box(px-.08,gy,pz-.08,px+.08,y-h/2,pz+.08,0x3a2414)}
   g.add(b.mesh(litMat()));const pts=[];for(let i=0;i<=40;i++){const t=i/40-.5;pts.push([x+c*t*w,y+h/2+.08,z-s*t*w],[x+c*t*w,y-h/2-.08,z-s*t*w])}
@@ -51,7 +52,7 @@ function placeSmallTrees(){for(let i=XSPOTS.length-1;i>=0;i--){const[x0,z0,yh]=X
     if(best)xmasTree(best[0],best[1],best[2],5.5,false)}}
 function buildXmas(){
   // Knowledge Park: the big tree, light strands from the star, a sign, lights on the fountain
-  const T=xmasTree(578.5,74,1202.5,15,true);
+  const T=xmasTree(578.5,74,1202.5,15,true,true);
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,p=[578.5+Math.cos(a)*11,74.15,1202.5+Math.sin(a)*11];xmas.add(fairyPoints(sag(T.top,p,46,.8)))}
   const ring=[];for(let i=0;i<120;i++){const a=i/120*Math.PI*2;ring.push([571.5+Math.cos(a)*5.2,74.6,1233.5+Math.sin(a)*5.2])}xmas.add(fairyPoints(ring,[[1,.85,.4],[1,.95,.8]]));
   xmasSign(['MERRY CHRISTMAS','NIT AGARTALA'],571,77.2,1192,0,8,1.9,74);
