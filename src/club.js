@@ -44,6 +44,9 @@ function joinRoom(){
  ws.onclose=()=>{socket=null;if(current)leaveLive();myId='';players=[];matches=[];lastMatch=null;syncAvatars();$('feed').replaceChildren();$('requests').replaceChildren();$('connected').hidden=true;$('profile').hidden=false;$('network').textContent='Online';$('roomTitle').textContent='Meet on campus';note('Offline · join again from Online. Solo play is available.')}
 }
 function receive(d){
+ if(typeof d.t==='string'&&d.t.startsWith('lk')){lkNet(d);return}
+ if(d.t==='snow'||d.t==='snowhit'){snowPark.net(d);return}
+ if(typeof d.t==='string'&&d.t.startsWith('lo')){lightsOut.net(d);return}
  if(d.t==='hello'){myId=d.i;room=d.room;offset=d.now-performance.now();pingAt=0;$('profile').hidden=true;$('connected').hidden=false;$('roomTitle').textContent=room;started=true;showIntro(false);note('Connected · close this panel to explore');page('squad')}
  if(d.t==='pong'){const n=performance.now();if(n-d.stamp<1000)offset=d.now-(n+d.stamp)/2}
  if(d.t==='note')note(d.text);
@@ -58,7 +61,7 @@ function receive(d){
   const row=line($('requests'),d.name+' · '+(d.k==='party'?'Party invite':d.k==='visit'?'Wants to teleport to you':GAMES[d.k].title+(d.cup?' · Knockout cup':' · '+d.size+' players')));
   btn(row,'Accept',()=>{post('accept',{key:d.key});row.remove()});btn(row,'Decline',()=>row.remove());setTimeout(()=>row.remove(),30000);note('Invite from '+d.name+' · press O to respond')
  }
- if(d.t==='visit'&&!game){kp.close();club.close();if(tour)endTour();window.nitaView(d.v[0]+1,d.v[1]+2,d.v[2],d.v[3],0,true)}
+ if(d.t==='visit'&&!game){kp.close();club.close();if(tour)endTour();nitaView(d.v[0]+1,d.v[1]+2,d.v[2],d.v[3],0,true)}
  if(d.t==='rally'){matches=matches.map(m=>m.id===d.m.id?d.m:m);if(current?.m.id===d.m.id){current.m=d.m;current.synced=true;if(d.m.n)sfx('tick')}}
  if(d.t==='end'){
   if(current?.m.id===d.mid){const watch=current.watch;lastMatch=current.m;leaveLive();openClub('arena');note((watch?'':d.winners.length?(d.winners.includes(myId)?'Victory · ':'Defeat · '):'')+d.text)}
@@ -167,6 +170,7 @@ function terrainReady(radius=0){
 function terrainFrame(now){
  const ok=terrainReady(1);
  if(!ready){$('track').firstElementChild.style.width=Math.min(99,chunks.size*4)+'%';return}
+ if(!started||home.covering()){$('terrain').hidden=true;return}
  const waiting=current&&!current.live&&!game;
  const msg=waiting?(current.synced?'Starting in '+Math.max(0,Math.ceil((current.m.at-nowNet())/1000)):'Waiting for players…'):!ok?'Streaming nearby terrain…':'';
  $('terrain').hidden=!msg;if(msg&&$('terrain').textContent!==msg)$('terrain').textContent=msg;
@@ -176,10 +180,4 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const [id,fn] of [['quickPlay',toggleGames],['quickMap',toggleMap],['quickPlaces',togglePlaces]])$(id).onclick=()=>{started=true;showIntro(false);fn()};
-const stats=btn($('tools'),'FPS',()=>{stats.classList.toggle('active');stats.textContent=stats.classList.contains('active')?'Measuring…':'FPS'});
-stats.id='fps';let sampleAt=0,framesSeen=0;
-function updateStats(now){
- if(!stats.classList.contains('active'))return;
- framesSeen++;
- if(now-sampleAt>1000){stats.textContent=Math.round(framesSeen*1000/(now-sampleAt))+' FPS · '+renderer.info.render.calls+' draws';framesSeen=0;sampleAt=now}
-}
+

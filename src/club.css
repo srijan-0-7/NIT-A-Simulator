@@ -37,7 +37,7 @@ body:has(#intro.show) :is(#tools,#hud,#touch,#cross,#bar,#playPrompt),body:has(d
 @media(max-width:760px){#intro.panel{background:linear-gradient(90deg,#090e1ee8,#0b11234d)}#hud{display:none}#tools{left:6px;top:7px;bottom:auto;right:6px;max-width:none;justify-content:center}#tools button,#tools select{padding:8px;font-size:12px}#club{padding:14px}.brand{font-size:9px;gap:9px}#places{top:65px}#club nav button{padding:8px 6px}#gList{grid-template-columns:1fr 1fr}}
 @media(max-height:530px){#intro h1{font-size:52px;margin:16px 0}#intro #tag{display:none}#launch{width:100%;grid-template-columns:repeat(2,minmax(0,220px))}#launch button{font-size:13px;padding:10px}#track{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#quick[hidden],#tools:not(.more) #fps{display:none}
+#quick[hidden]{display:none}
 #quick button{font-size:13px;background:#0c121caa}
 #quick{margin:8px 0}#playPrompt.show{color:#0a1420}
 #club #actions button{padding:7px 10px}
@@ -48,7 +48,7 @@ body:has(#intro.show) :is(#tools,#hud,#touch,#cross,#bar,#playPrompt),body:has(d
 #club #requests:empty{display:none}
 #club #notice{overflow-wrap:anywhere}
 #club #channel{flex-shrink:0}
-#tools #fps.active{color:var(--acc)}
+
 #intro.panel{scrollbar-width:none;padding-block:clamp(16px,5vh,74px)}
 #intro::-webkit-scrollbar{display:none}
 #intro h1{letter-spacing:-.065em}
