@@ -1,0 +1,24 @@
+#kp[hidden],#kp [hidden],#kpPrompt[hidden],body.clean #kpPrompt{display:none!important}
+#quick #kpGo,#kpPrompt{color:#ffe59c;border:1px solid #ffd47d77;background:#291810e8}
+#kpPrompt{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);z-index:5;padding:12px 18px;border-radius:24px;font-weight:700;white-space:nowrap}
+body.treeOpen :is(#tools,#hud,#touch,#bar,#cross,#playPrompt,#kpPrompt){display:none!important}
+#kp{position:fixed;z-index:10;top:50%;right:2.5vw;transform:translateY(-50%);width:min(360px,40vw);max-height:92dvh;overflow:auto;padding:21px;background:linear-gradient(145deg,#102623fa,#081318fa 70%);border:1px solid #f6d59355;border-radius:18px;box-shadow:0 24px 80px #0007;color:#fff7dd;scrollbar-width:thin}
+#kp header,.kpRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#kp small,#kpType{letter-spacing:1.8px;font:700 10px "Segoe UI";color:#f0d794}
+#kp h2{font:italic 700 clamp(27px,3vw,40px)/1.1 Georgia;margin:6px 0}
+#kpTime,#kp p,#kpCount,#kp label{color:#b8cbc8;font-size:13px;line-height:1.45}
+#kpLive{font-size:13px;color:#ffdb86;margin:9px 0;overflow-wrap:anywhere}
+#kp button,#kp select,#kp textarea,#kpName{background:#ffffff0d;border:1px solid #ffffff24;color:#fff9e4;font:600 13px "Segoe UI",sans-serif;border-radius:8px;padding:9px}
+#kp button:hover,#kp button[aria-pressed=true]{border-color:#ffe09a;background:#ffe09722}
+#kp option{background:#102623}#kp button:disabled{opacity:.55}
+#kp #kpAdd,#kp #kpSend{color:#17231e;background:#ffdc8b;flex:1}
+#kp .kpRow{margin:10px 0}#kp #kpExit{font-size:21px;padding:1px 10px}
+#kpKinds{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#kpKinds button{text-align:left}#kp textarea,#kpName{box-sizing:border-box;width:100%;margin:9px 0;resize:vertical;font-size:15px;user-select:text}
+#kpList{max-height:32vh;overflow:auto;scrollbar-width:thin}
+#kpList button{display:block;border:0;border-top:1px solid #fff2;border-radius:0;background:transparent;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 5px}
+#kpList button:hover{background:#fff1}
+#kpText{margin:16px 0;font:italic 22px/1.45 Georgia;overflow-wrap:anywhere;user-select:text}
+#kpBy{overflow-wrap:anywhere}#kpVotes button{flex:1}
+@media(max-width:720px){#kp{width:96vw;right:2vw;top:auto;transform:none;bottom:1vh;max-height:49dvh;padding:13px}#kp h2{font-size:24px;margin:0}#kpList{max-height:18vh}#kpKinds{grid-template-columns:repeat(2,1fr)}#quick{flex-wrap:wrap}}
+@media(max-height:500px) and (min-width:721px){#kp{padding:12px}#kpList{max-height:25vh}}

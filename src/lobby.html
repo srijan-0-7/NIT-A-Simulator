@@ -1,0 +1,20 @@
+<dialog id="club">
+<header><div><small>AFTER HOURS &nbsp; / &nbsp; ONLINE</small><h2 id="roomTitle">Meet on campus</h2></div><button id="dismiss" aria-label="Close">×</button></header>
+<section id="profile">
+<label>Display name<input id="nick" maxlength="16" placeholder="Your nickname" autocomplete="off"></label>
+<div class="pair"><label>Department<input id="department" maxlength="10" placeholder="EE"></label><label>Hostel<input id="hall" maxlength="12" placeholder="Day scholar"></label></div>
+<div class="pair"><label>Jersey<select id="jersey"><option>Electric lime</option><option>Arctic blue</option><option>Coral</option><option>Lavender</option><option>Gold</option><option>Mint</option></select></label><label>Hair / cap<select id="hair"><option>Midnight</option><option>Chestnut</option><option>Snow</option><option>Cherry</option></select></label></div>
+<label>Room code · CAMPUS is open to everyone<input id="code" maxlength="12" value="CAMPUS" spellcheck="false"></label>
+<div class="row"><button id="join" class="primary">Join room →</button><button id="create">Create private room</button></div>
+</section>
+<div id="connected" hidden>
+<nav><button data-page="squad">People</button><button data-page="messages">Chat</button><button data-page="arena">Matches</button><button data-page="ranks">Standings</button></nav>
+<section id="squad"><div class="row"><button id="copyRoom">Copy invite</button><button id="leaveParty">Leave party</button><button id="disconnect">Go solo</button></div>
+<div id="actions"></div><p>Choose a sport, then challenge someone. For doubles, form a party of four.</p>
+<div class="pair"><select id="sport" aria-label="Sport"></select><select id="format" aria-label="Players"><option value="2">2 players</option><option value="4">4 players</option><option value="8">4-player cup</option></select></div><div id="people"></div></section>
+<section id="messages" hidden><div id="feed" role="log"></div><form id="say"><select id="channel" aria-label="Channel"><option>Room</option><option>Nearby</option><option>Party</option></select><input id="message" placeholder="Say something…" maxlength="180" autocomplete="off" aria-label="Message"><button>Send</button></form></section>
+<section id="arena" hidden><p>First to seven on live courts. Other events compare scores or times from simultaneous individual runs.</p><div id="courts"></div></section>
+<section id="ranks" hidden><p>Weekly room wins · resets Monday UTC or when the room empties</p><div id="board"></div></section>
+</div>
+<div id="requests"></div><footer id="notice" role="status">Guest profiles are visible to your room.</footer></dialog>
+<div id="terrain" hidden>Loading terrain…</div><div id="ticker" hidden></div>

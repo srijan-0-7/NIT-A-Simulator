@@ -1,0 +1,25 @@
+<button id="kpPrompt" hidden>✦ &nbsp; Tree of NITA &nbsp; [Y]</button>
+<aside id="kp" hidden aria-label="Tree of NITA">
+<header><small>KNOWLEDGE PARK &nbsp; / &nbsp; <span id="kpYear"></span></small><button id="kpExit" aria-label="Leave tree">×</button></header>
+<h2>Tree of NITA</h2>
+<div id="kpTime"></div>
+<div id="kpLive" role="status">Joining the tree…</div>
+<section id="kpBrowse">
+<div class="kpRow"><button id="kpAdd">+ Hang a message</button><select id="kpArchive" aria-label="View year"></select></div>
+<div class="kpRow"><button id="kpLeft" aria-label="Rotate left">↶</button><span id="kpCount"></span><button id="kpRight" aria-label="Rotate right">↷</button></div>
+<div id="kpList"></div>
+<div class="kpRow"><button id="kpPrev">Newer</button><button id="kpNext">Older</button></div>
+</section>
+<form id="kpWrite" hidden>
+<p>Pick an ornament</p><div id="kpKinds"></div>
+<textarea maxlength="180" id="kpBody" rows="3" required aria-label="Message" placeholder="Leave a little piece of campus life…"></textarea>
+<label><input type="checkbox" id="kpAnon" checked> Post anonymously</label>
+<input type="text" id="kpName" placeholder="Display name" aria-label="Display name" maxlength="24" hidden>
+<p>Visible to the whole campus, including other rooms. Saved in the yearly archive. Anyone can read gift notes. Leave out private details.</p>
+<div class="kpRow"><button type="button" class="kpBack">Cancel</button><button id="kpSend">Hang on tree</button></div>
+</form>
+<section id="kpRead" hidden>
+<div id="kpType"></div><blockquote id="kpText"></blockquote><p id="kpBy"></p><div class="kpRow" id="kpVotes"></div>
+<div class="kpRow"><button class="kpBack">← All notes</button><button id="kpReport">Report</button><button id="kpRemove">Remove</button></div>
+<div id="kpReason" hidden><select id="kpWhy" aria-label="Report reason"><option>Harassment</option><option>Private information</option><option>Spam</option><option>Other abuse</option></select><button id="kpConfirm">Send report</button></div>
+</section></aside>
