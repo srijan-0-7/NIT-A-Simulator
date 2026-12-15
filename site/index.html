@@ -264,7 +264,7 @@ body.treeOpen :is(#tools,#hud,#touch,#bar,#cross,#playPrompt,#kpPrompt){display:
 
 /* ---- Lockdown ---- */
 #lk canvas,#lkLobby canvas{position:static;inset:auto;display:block}
-body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,#near,#intro,#snowHud,#loHud,#loTorch){display:none!important}
+body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,#near,#intro,#snowHud){display:none!important}
 #lk{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:Px,"Segoe UI",sans-serif;color:#f2f4f7;--u:min(1vw,1.8vh)}
 #lk>*{pointer-events:auto}
 #lk::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(2,3,8,.55) 100%)}#lk [hidden]{display:none!important}
@@ -377,34 +377,13 @@ body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,
  .lk-acts{right:8px;bottom:10px;gap:6px;max-width:58vw}.lk-act{width:66px;height:66px}.lk-act span{font-size:11px}.lk-act kbd{display:none}
  .lk-meetbody{grid-template-columns:1fr;grid-template-rows:1fr 40%}.lk-chat{border-left:0;border-top:3px solid #0b0d10}.lk-grid{grid-template-columns:1fr 1fr}
  .lk-lobbygrid{grid-template-columns:1fr}.lk-room{bottom:auto;top:46%;font-size:18px}.lk-banner{top:auto;bottom:250px;font-size:12px;white-space:normal}}
-/* ---- Snow Park and Lights Out ---- */
-:is(#snowHud,#loHud,#loTorch,#loBlack,#loTag,#loResult)[hidden]{display:none!important}
+/* ---- Snow Park ---- */
+:is(#snowHud)[hidden]{display:none!important}
 #snowHud{position:fixed;left:16px;bottom:96px;z-index:6;display:flex;align-items:center;gap:10px;background:#0d1a2be6;border:2px solid #9fd3ff66;border-radius:10px;padding:8px 12px;color:#e9f5ff;font:13px "Segoe UI",Arial,sans-serif}
 #snowHud b{font:700 14px Px,sans-serif;color:#bfe6ff}#snowHud em{font-style:normal;color:#ffd96b}#snowHud button{display:none;background:#2f7fc9;border:0;color:#fff;border-radius:8px;padding:8px 12px;font:700 13px "Segoe UI",sans-serif}
 @media(pointer:coarse){#snowHud span{display:none}#snowHud button{display:block}#snowHud{bottom:170px}}
 #snowSplat{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(circle at 38% 42%,#fff 0 9%,#ffffffcc 12%,transparent 22%),radial-gradient(circle at 63% 58%,#fff 0 6%,#ffffffbb 9%,transparent 16%),radial-gradient(circle at 50% 30%,#ffffffd0 0 4%,transparent 10%)}
 #snowSplat.on{animation:snowSplat 1.8s ease-out}@keyframes snowSplat{0%{opacity:1}60%{opacity:.85}100%{opacity:0}}
-body.lo :is(#tools,#hud,#bar,#playPrompt,#kpPrompt,#near,#tUp,#tDown){display:none!important}
-#loHud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:14px;background:#05070ee6;border:3px solid #14171a;padding:8px 14px;color:#fff;font:15px Px,sans-serif}
-#loHud b{font-size:17px;padding:2px 10px}#loHud b.seek{background:#c98a12}#loHud b.hide{background:#2d5fa0}#loHud small{color:#c5ccd8;font-size:13px}
-#loHud button{background:#3b414a;border:2px solid #14171a;color:#fff;font:13px Px,sans-serif;padding:5px 10px}
-#loTorch{position:fixed;inset:0;pointer-events:none;z-index:5}
-#loTorch.seek{background:radial-gradient(ellipse 30% 38% at 50% 52%,transparent 0,transparent 55%,#000000d9 100%),radial-gradient(circle at 50% 52%,#fff3c018 0,transparent 30%)}
-#loTorch.hide{background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 40%,#000000b0 100%)}
-#loBlack{position:fixed;inset:0;z-index:25;background:#020308;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-family:Px,sans-serif}
-#loBlack h2{margin:0;font-size:clamp(34px,6vw,72px);color:#ffcf4a}#loBlack p{margin:0;color:#c5ccd8;font-size:16px}#loBlack b{font-size:clamp(60px,12vw,150px)}
-#loTag{cursor:pointer;touch-action:manipulation;position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:12;background:#c98a12;color:#fff;border:3px solid #14171a;padding:8px 16px;font:18px Px,sans-serif;animation:lkPulse 1s infinite}
-#loResult{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(#0b1020e8,#02030af5);color:#fff;text-align:center;font-family:Px,sans-serif}
-#loResult h2{margin:0;font-size:clamp(40px,7vw,96px)}#loResult.win h2{color:#d2ff52}#loResult.lose h2{color:#ff8a5c}#loResult p{margin:0;color:#d6dbe3;font-size:18px;max-width:80vw}
-#loResult div{display:flex;gap:10px;margin-top:16px}#loResult button{background:#3b414a;border:3px solid #14171a;color:#fff;font:16px Px,sans-serif;padding:11px 18px}#loResult button:first-child{background:#4e7b12}
-#loLobby{width:min(620px,94vw);background:#121827;color:#eef2f8;border:4px solid #0b0d10;box-shadow:inset 0 0 0 3px #2e3a54;padding:0;font-family:Px,"Segoe UI",sans-serif}#loLobby::backdrop{background:#02040acc}
-#loLobby header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#1b2338;border-bottom:3px solid #0b0d10}#loLobby header small{color:#ffcf4a;letter-spacing:.15em;font-size:11px}
-#loLobby h2{margin:2px 0 0;font-size:28px}#loLobby header button{background:none;border:0;color:#fff;font-size:28px}
-.lo-intro,.lo-net{margin:12px 18px;color:#c5ccd8;font:15px/1.45 "Segoe UI",Arial,sans-serif}.lo-net{font-size:13px;color:#9aa4b5}
-.lo-go{padding:6px 18px;gap:10px;flex-wrap:wrap}.lo-go button{background:#3b414a;border:3px solid #14171a;color:#fff;font:16px Px,sans-serif;padding:12px 18px}.lo-go button.primary{background:#c98a12}.lo-go button:disabled{opacity:.45}
-.lo-status{margin:6px 18px 16px;font-size:14px;color:#ffcf4a;min-height:20px}.lo-status button{background:#3b414a;border:2px solid #14171a;color:#fff;padding:4px 10px;font-family:inherit}
-#loCard{display:block;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;background:linear-gradient(90deg,#141a33,#3a2a0a);border:3px solid #ffcf4a;color:#fff;border-radius:12px;font-family:Px,"Segoe UI",sans-serif}
-#loCard b{display:block;font-size:22px}#loCard small{display:block;color:#d6dbe3;font-size:13px;margin-top:4px}#loCard em{float:right;font-style:normal;background:#c98a12;color:#fff;font-size:12px;padding:2px 8px;margin-top:-26px}
 </style>
 </head>
 <body>
@@ -516,13 +495,6 @@ body.lo :is(#tools,#hud,#bar,#playPrompt,#kpPrompt,#near,#tUp,#tDown){display:no
 <p id="lkNet" class="lk-net"></p>
 <div class="row lk-go"><button id="lkSolo" class="primary">Play with bots →</button><button id="lkQuick">Quick match online</button><button id="lkParty">Start with my party</button></div>
 <p class="lk-status"><span id="lkStatus" role="status"></span> <button id="lkCancel" hidden>Cancel</button></p>
-</dialog>
-<dialog id="loLobby" aria-labelledby="loTitle">
-<header><div><small>AFTER HOURS / LIGHTS OUT</small><h2 id="loTitle">Lights Out</h2></div><button id="loClose" aria-label="Close">×</button></header>
-<p class="lo-intro">Hide and seek at night on central campus. Hiders get 45 seconds. Seekers carry torches and tag anyone within 3 blocks with E; whoever is found joins the seekers. Every 30 seconds the hiders sparkle, so keep moving. Hiders win if anyone is still hidden after 5 minutes.</p>
-<p id="loNet" class="lo-net"></p>
-<div class="row lo-go"><button id="loSolo" class="primary">Solo practice · find 6 →</button><button id="loJoin">Join an online round</button></div>
-<p class="lo-status"><span id="loStatus" role="status"></span> <button id="loCancel" hidden>Cancel</button></p>
 </dialog>
 <div id="gHud"><span id="gScore"></span><small id="gInfo"></small></div>
 <div id="gMsg"></div>
@@ -2208,7 +2180,7 @@ function joinRoom(){
 function receive(d){
  if(typeof d.t==='string'&&d.t.startsWith('lk')){lkNet(d);return}
  if(d.t==='snow'||d.t==='snowhit'){snowPark.net(d);return}
- if(typeof d.t==='string'&&d.t.startsWith('lo')){lightsOut.net(d);return}
+ 
  if(d.t==='hello'){myId=d.i;room=d.room;offset=d.now-performance.now();pingAt=0;$('profile').hidden=true;$('connected').hidden=false;$('roomTitle').textContent=room;started=true;showIntro(false);note('Connected · close this panel to explore');page('squad')}
  if(d.t==='pong'){const n=performance.now();if(n-d.stamp<1000)offset=d.now-(n+d.stamp)/2}
  if(d.t==='note')note(d.text);
@@ -4004,8 +3976,8 @@ function lkSetupLobby(){const d=$('lkLobby');if(!d)return;
 lkSetupLobby();
 
 // ---------- Snow Park: snowball fights around the Tree of NITA ----------
-// Inside the park anyone can throw unlimited snowballs (T, or the button on phones): solo, online and
-// during Lights Out. The thrower's client decides hits; the server relays throws and hits to the room.
+// Inside the park anyone can throw unlimited snowballs (T, or the button on phones): solo and online.
+// The thrower's client decides hits; the server relays throws and hits to the room.
 const snowPark=(()=>{
  const C={x:578.5,z:1202.5},R=42,G=14,SPEED=21;
  let built=false,hits=0,lastThrow=0;const balls=[],bits=[],men=[];
@@ -4170,146 +4142,6 @@ const snowPark=(()=>{
  addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||!can())return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;e.preventDefault();e.stopImmediatePropagation();toss()},true);
  return{frame,net,inPark}})();
 
-// ---------- Lights Out: hide and seek at night on central campus ----------
-// Online rounds are run by the server (roles, timers, tags, sparkles); solo practice hides six students
-// for you to find. People are drawn dark at night and only light up inside a seeker's torch beam.
-const lightsOut=(()=>{
- const C={x:720,z:1250},RZ=160,TAG=3.5,SEEK=300,LIMIT_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','ControlLeft','KeyE','KeyT','Escape','Enter','KeyO']);
- const S={active:false,mode:'',role:'',phase:'',end:0,ids:[],seekers:new Set(),names:{},bots:[],found:0,start:0,freeze:null,oldTod:1,sparks:[],cones:new Map(),rid:''};
- const el=id=>document.getElementById(id);
- const coneGeo=new THREE.ConeGeometry(2.4,9,18,1,true);coneGeo.translate(0,-4.5,0);coneGeo.rotateX(-Math.PI/2-.18);
- const coneMat=new THREE.MeshBasicMaterial({color:0xfff1b0,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
- // where a torch beam lands: a warm pool of light on the ground (mine, and other seekers')
- const poolMat=new THREE.MeshBasicMaterial({map:glowTex,color:0xffe2a0,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
- const poolGeo=new THREE.PlaneGeometry(1,1);poolGeo.rotateX(-Math.PI/2);const pools=new Map();
- function pool(id){let m=pools.get(id);if(!m){m=new THREE.Mesh(poolGeo,poolMat);m.renderOrder=4;scene.add(m);pools.set(id,m)}return m}
- function beamHit(x,y,z,yaw,pitch){const fx=-Math.sin(yaw)*Math.cos(pitch),fy=Math.sin(pitch),fz=-Math.cos(yaw)*Math.cos(pitch);
-  for(let t=.5;t<22;t+=.35){const px=x+fx*t,py=y+fy*t,pz=z+fz*t;if(SOLID[getB(Math.floor(px),Math.floor(py),Math.floor(pz))])return[px-fx*.3,py-fy*.3,pz-fz*.3,t]}return null}
- function placePool(id,x,y,z,yaw,pitch){const h=beamHit(x,y,z,yaw,pitch),m=pool(id);if(!h){m.visible=false;return}m.visible=true;m.position.set(h[0],Math.floor(h[1])+1.03,h[2]);m.scale.setScalar(1.6+h[3]*.28)}
- let beatAt=0,rustleAt=0;const tags={};
- const hud=document.createElement('div');hud.id='loHud';hud.hidden=true;hud.innerHTML='<b id="loRole"></b><span id="loTime"></span><small id="loInfo"></small><button id="loLeave">Leave</button>';document.body.appendChild(hud);
- const torch=document.createElement('div');torch.id='loTorch';torch.hidden=true;document.body.appendChild(torch);
- const black=document.createElement('div');black.id='loBlack';black.hidden=true;black.innerHTML='<h2>Count to 45</h2><p>The hiders are hiding. Your torch comes on when the count ends.</p><b id="loCount"></b>';document.body.appendChild(black);
- const tagTip=document.createElement('button');tagTip.id='loTag';tagTip.hidden=true;tagTip.textContent=isTouch?'Tap to tag':'E · Tag';document.body.appendChild(tagTip);
- tagTip.onclick=()=>tag();
- const res=document.createElement('div');res.id='loResult';res.hidden=true;document.body.appendChild(res);
- el('loLeave').onclick=()=>stop(true);
- const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
- const left=()=>Math.max(0,(S.end-performance.now())/1000);
- function groundSpot(x,z){const y=groundAt(x|0,z|0);if(y==null)return null;for(let h=0;h<2;h++)if(SOLID[getB(x|0,y+h,z|0)])return null;return y}
- // ---- start / stop ----
- function prep(){if(lkClient.active)lkStop(true);if(game)endGame(true);if(tour)endTour();club.close();kp.close();closePanels();showIntro(false);$('games')?.classList.remove('show');
-  started=true;S.active=true;S.oldTod=tod;tod=2;applyTime();if(player.fly)toggleFly();document.body.classList.add('lo');hud.hidden=false;res.hidden=true}
- function placeMe(seeker){const a=Math.random()*Math.PI*2,r=seeker?4:8+Math.random()*16,x=578.5+Math.cos(a)*r,z=1215+Math.sin(a)*r;
-  player.p.set(x,(groundAt(x|0,z|0)??80)+.05,z);player.v.set(0,0,0);player.yaw=seeker?Math.PI:Math.random()*6;player.pitch=0}
- function solo(){prep();S.mode='solo';S.role='seeker';S.phase='seek';S.end=performance.now()+SEEK*1000;S.found=0;S.start=performance.now();
-  S.bots=[];const spots=[...W.places.filter(p=>Math.hypot(p[1]-C.x,p[3]-C.z)<RZ-10)];
-  for(let i=0;i<6;i++){const p=spots[Math.floor(Math.random()*spots.length)];S.bots.push({x:p[1]+(Math.random()-.5)*26,z:p[3]+(Math.random()-.5)*26,placed:false,obj:null,found:false,name:LK_BOT_NAMES[(i*5)%LK_BOT_NAMES.length]})}
-  placeMe(true);S.sparkAt=performance.now()+30000;note('Six students are hiding around central campus. Sparkles every 30 seconds give them away.')}
- function online(d){prep();S.mode='online';S.rid=d.rid;S.ids=d.ids;S.names=d.names;S.seekers=new Set(d.seekers);S.role=S.seekers.has(myId)?'seeker':'hider';
-  S.phase='hide';S.end=performance.now()+d.left;placeMe(S.role==='seeker');S.freeze=S.role==='seeker'?player.p.clone():null;
-  note(S.role==='seeker'?'You are seeking. Count to 45, then find everyone.':'Hide! You have 45 seconds.');lkSnd('reveal')}
- function stop(leave){if(!S.active)return;if(leave&&S.mode==='online')post('loleave');S.active=false;
-  for(const b of S.bots)if(b.obj){scene.remove(b.obj);disposeObj(b.obj)}S.bots=[];for(const c of S.cones.values())c.parent?.remove(c);S.cones.clear();
-  for(const s of S.sparks)scene.remove(s.m);S.sparks=[];for(const m of pools.values())scene.remove(m);pools.clear();torch.style.boxShadow='';tod=S.oldTod;applyTime();document.body.classList.remove('lo');
-  hud.hidden=torch.hidden=black.hidden=tagTip.hidden=true;for(const a of avatars.values()){a.label.visible=true;unpaint(a.obj)}}
- function finish(win,title,sub){S.phase='over';res.hidden=false;res.className=win?'win':'lose';res.innerHTML='';
-  const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=sub;res.append(h,p);
-  const row=document.createElement('div');if(S.mode==='solo'){const a=document.createElement('button');a.textContent='Play again';a.onclick=()=>{stop();solo()};row.append(a)}
-  const b=document.createElement('button');b.textContent='Back to campus';b.onclick=()=>{res.hidden=true;stop(true)};row.append(b);res.append(row);lkSnd(win?'win':'lose');if(locked)document.exitPointerLock()}
- // ---- network ----
- function net(d){
-  if(d.t==='loq'){const s=el('loStatus');if(s)s.textContent=d.text||'';el('loCancel').hidden=!d.text;return}
-  if(d.t==='lostart'){el('loLobby')?.close();online(d);return}
-  if(!S.active||S.mode!=='online'||d.rid&&d.rid!==S.rid)return;
-  if(d.t==='lostate'){S.seekers=new Set(d.seekers);const was=S.role;S.role=S.seekers.has(myId)?'seeker':'hider';if(d.phase!==S.phase){S.phase=d.phase;if(d.phase==='seek'){S.freeze=null;lkSnd('alarm');note(S.role==='seeker'?'Torch on. Go find them.':'The seekers are coming.')}}
-   S.end=performance.now()+d.left;if(was==='hider'&&S.role==='seeker')note('You were found. Now you seek too.')}
-  if(d.t==='lotagged'){lkSnd('freeze');note(d.byname+' found '+d.name+'!');tags[d.byname]=(tags[d.byname]||0)+1}
-  if(d.t==='losparkle'){lkSnd('chime');for(const p of d.pts)sparkle(p[0],p[1]+1,p[2])}
-  if(d.t==='loover'){const me=S.role==='hider'&&d.winner==='hiders'||S.role==='seeker'&&d.winner==='seekers';const best=Object.entries(tags).sort((a,b)=>b[1]-a[1])[0];
-   if(d.winner==='none'){finish(false,'Round ended',d.text);return}
-   finish(me,d.winner==='hiders'?'Hiders win':'Seekers win',d.text+(d.hidden.length?' Still hidden: '+d.hidden.join(', ')+'.':'')+(best?` Top seeker: ${best[0]} (${best[1]} found).`:''));for(const k in tags)delete tags[k]}}
- // ---- effects ----
- function sparkle(x,y,z){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff3a0,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));
-  m.position.set(x,y,z);scene.add(m);S.sparks.push({m,t:0})}
- // each person gets their own material for the round, so the time-of-day tint cannot undo it:
- // near black in the dark, full colour inside a torch beam
- function paintPerson(o,lit){let m=o.userData.loMat;if(!m){m=o.userData.loMat=spMat.clone();o.traverse(q=>{if(q.isMesh&&q.material===spMat){q.userData.loOrig=spMat;q.material=m}})}
-  const k=lit?1:.13;m.color.r+=(k-m.color.r)*.35;m.color.g=m.color.b=m.color.r}
- function unpaint(o){if(!o.userData.loMat)return;o.traverse(q=>{if(q.userData.loOrig){q.material=q.userData.loOrig;delete q.userData.loOrig}});o.userData.loMat.dispose();delete o.userData.loMat}
- // a point is lit if it sits inside a seeker's torch cone
- function inBeam(px,py,pz,sx,sy,sz,yaw,pitch){const dx=px-sx,dy=py-sy,dz=pz-sz,d=Math.hypot(dx,dy,dz);if(d>20)return false;if(d<1.6)return true;
-  const fx=-Math.sin(yaw)*Math.cos(pitch),fy=Math.sin(pitch),fz=-Math.cos(yaw)*Math.cos(pitch);return(dx*fx+dy*fy+dz*fz)/d>Math.cos(.36)}
- // ---- per frame ----
- function frame(now,dt){if(!S.active)return;
-  if(player.fly)toggleFly();
-  const d=Math.hypot(player.p.x-C.x,player.p.z-C.z);if(d>RZ){player.p.x=C.x+(player.p.x-C.x)/d*RZ;player.p.z=C.z+(player.p.z-C.z)/d*RZ;if(!frame.warned||now-frame.warned>3000){frame.warned=now;note('That is the edge of the play area.')}}
-  const seeker=S.role==='seeker',hiding=S.phase==='hide'&&seeker;
-  if(hiding&&S.freeze){player.p.copy(S.freeze);player.v.set(0,0,0)}
-  black.hidden=!hiding;if(hiding)el('loCount').textContent=Math.ceil(left());
-  torch.hidden=S.phase==='over';torch.className=seeker&&S.phase==='seek'?'seek':'hide';
-  el('loRole').textContent=seeker?'Seeker':'Hider';el('loRole').className=seeker?'seek':'hide';
-  el('loTime').textContent=S.phase==='hide'?'Hiding · '+fmt(left()):S.phase==='seek'?'Seeking · '+fmt(left()):'Round over';
-  // online people: no name tags, dark unless a torch finds them
-  const me=[player.p.x,player.p.y+EYE*(player.fly?0:1),player.p.z];
-  for(const[id,a]of avatars){a.label.visible=false;if(a.star)a.star.visible=false;
-   const isSeek=S.mode==='online'&&S.seekers.has(id)&&S.ids.includes(id);let cone=S.cones.get(id);
-   if(isSeek&&S.phase==='seek'){if(!cone){cone=new THREE.Mesh(coneGeo,coneMat);cone.position.set(0,1.45,0);a.obj.add(cone);S.cones.set(id,cone)}}else if(cone){a.obj.remove(cone);S.cones.delete(id)}
-   const o=a.obj.position;let lit=seeker&&S.phase==='seek'&&inBeam(o.x,o.y+1,o.z,me[0],me[1],me[2],player.yaw,player.pitch);
-   if(!lit)for(const[sid,c]of S.cones){const s=avatars.get(sid);if(s&&s!==a&&inBeam(o.x,o.y+1,o.z,s.obj.position.x,s.obj.position.y+1.5,s.obj.position.z,s.obj.rotation.y,-.18))lit=true}
-   paintPerson(a.obj,lit)}
-  // solo: place hidden students once their ground has loaded, then light them only in the beam
-  if(S.mode==='solo'){for(const b of S.bots){if(b.found)continue;
-    if(!b.placed){for(let k=0;k<6&&!b.placed;k++){const x=b.x+(k?Math.random()*6-3:0),z=b.z+(k?Math.random()*6-3:0),y=groundSpot(x,z);if(y!=null){b.x=x;b.z=z;b.y=y;b.placed=true}}
-     if(b.placed){b.obj=mkPlayer(colours[Math.floor(Math.random()*6)],0x18203c,'none',{cap:caps[Math.floor(Math.random()*4)]});b.obj.position.set(b.x+.5,b.y,b.z+.5);b.obj.rotation.y=Math.random()*6;
-      if(Math.random()<.5){b.obj.userData.legs.rotation.x=1.4;b.obj.position.y-=.4}}continue}
-    paintPerson(b.obj,inBeam(b.x,b.y+1,b.z,me[0],me[1],me[2],player.yaw,player.pitch))}
-   if(S.phase==='seek'&&now>S.sparkAt){S.sparkAt=now+30000;lkSnd('chime');for(const b of S.bots)if(b.placed&&!b.found)sparkle(b.x+.5,b.y+1.4,b.z+.5)}
-   if(S.phase==='seek'&&left()<=0)finish(false,'Out of time',`You found ${S.found} of 6. The rest are still out there.`);
-   el('loInfo').textContent=`Found ${S.found} of 6`}
-  else el('loInfo').textContent=S.phase==='over'?'':`${S.ids.length-S.seekers.size} hiding · ${S.seekers.size} seeking`;
-  // tag prompt
-  let near=false;if(seeker&&S.phase==='seek'){if(S.mode==='solo')near=S.bots.some(b=>b.placed&&!b.found&&Math.hypot(b.x+.5-player.p.x,b.z+.5-player.p.z)<TAG&&Math.abs(b.y-player.p.y)<3);
-   else for(const id of S.ids)if(!S.seekers.has(id)){const a=avatars.get(id);if(a&&a.obj.position.distanceTo(player.p)<TAG)near=true}}
-  tagTip.hidden=!near;
-  // torch pools: mine, and every other seeker's
-  const seeking=S.phase==='seek';
-  if(seeker&&seeking)placePool('me',me[0],me[1],me[2],player.yaw,player.pitch);else if(pools.has('me'))pools.get('me').visible=false;
-  for(const[id,a]of avatars){const o=a.obj.position;if(S.mode==='online'&&S.seekers.has(id)&&seeking)placePool(id,o.x,o.y+1.5,o.z,a.obj.rotation.y,-.3);else if(pools.has(id))pools.get(id).visible=false}
-  // hiders: a heartbeat and a red edge that grow as a seeker comes close
-  let nearest=99;if(!seeker&&S.mode==='online'&&seeking)for(const id of S.seekers){const a=avatars.get(id);if(a)nearest=Math.min(nearest,a.obj.position.distanceTo(player.p))}
-  const danger=Math.max(0,Math.min(1,(16-nearest)/12));torch.style.boxShadow=danger>0?`inset 0 0 ${80+danger*120}px rgba(200,20,30,${(.25+danger*.45)*(.75+.25*Math.sin(now/(140-danger*60)))})`:'';
-  if(danger>0&&now>beatAt){beatAt=now+900-danger*560;lkSnd('beat')}
-  // the last five seconds of hiding count down out loud
-  if(S.phase==='hide'){const sec=Math.ceil(left());if(sec<=5&&sec!==frame.beep){frame.beep=sec;lkSnd('blip',sec)}}else frame.beep=0;
-  // solo: hidden students slip to new spots now and then, and rustle when you are close
-  if(S.mode==='solo'&&seeking){
-   if(!S.moveAt)S.moveAt=now+45000;
-   if(now>S.moveAt){S.moveAt=now+35000+Math.random()*20000;const far=S.bots.filter(b=>b.placed&&!b.found&&Math.hypot(b.x-player.p.x,b.z-player.p.z)>28);
-    const b=far[Math.floor(Math.random()*far.length)];if(b){const ang=Math.random()*6.28,r=6+Math.random()*10;b.x+=Math.cos(ang)*r;b.z+=Math.sin(ang)*r;b.placed=false;scene.remove(b.obj);disposeObj(b.obj);b.obj=null}}
-   const close=S.bots.some(b=>b.placed&&!b.found&&Math.hypot(b.x-player.p.x,b.z-player.p.z)<7);if(close&&now>rustleAt){rustleAt=now+2600;sfx('swish')}}
-  for(let i=S.sparks.length-1;i>=0;i--){const s=S.sparks[i];s.t+=dt;const k=s.t/1.6;s.m.scale.setScalar(1+k*5);s.m.material.opacity=Math.max(0,1-k);if(k>=1){scene.remove(s.m);S.sparks.splice(i,1)}}
- }
- function tag(){if(S.role!=='seeker'||S.phase!=='seek')return;
-  if(S.mode==='online'){post('lotag');return}
-  const b=S.bots.find(b=>b.placed&&!b.found&&Math.hypot(b.x+.5-player.p.x,b.z+.5-player.p.z)<TAG&&Math.abs(b.y-player.p.y)<3);if(!b)return;
-  b.found=true;S.found++;scene.remove(b.obj);disposeObj(b.obj);lkSnd('freeze');note('Found '+b.name+'!');
-  if(S.found===6)finish(true,'Everyone found',`All six students found in ${fmt((performance.now()-S.start)/1000)}.`)}
- addEventListener('keydown',e=>{if(!S.active)return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  if(e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tag();return}
-  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(locked)document.exitPointerLock();return}
-  if(!LIMIT_KEYS.has(e.code)){e.stopImmediatePropagation()}},true);
- // ---- lobby ----
- function lobby(){const d=el('loLobby');$('games')?.classList.remove('show');club.close();if(locked)document.exitPointerLock();
-  const on=!!myId;el('loJoin').disabled=!on;el('loNet').textContent=on?`Online in ${room}: the round starts when 4 people join, or 15 seconds after the first with at least 2.`:'Join a room from Play with friends to play online. Solo practice works anywhere.';
-  el('loStatus').textContent='';el('loCancel').hidden=true;if(!d.open)d.showModal()}
- el('loSolo').onclick=()=>{el('loLobby').close();solo()};el('loJoin').onclick=()=>{post('loq');el('loStatus').textContent='Joining…'};
- el('loCancel').onclick=()=>{post('locancel');el('loStatus').textContent='';el('loCancel').hidden=true};el('loClose').onclick=()=>{post('locancel');el('loLobby').close()};
- const card=document.createElement('button');card.id='loCard';card.innerHTML='<b>Lights Out</b><small>Hide and seek at night on central campus · torches, sparkles, 2 to 24 players or solo practice</small><em>New</em>';card.onclick=lobby;
- $('lkCard')?.after(card);
- const sq=$('squad');if(sq){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent='Lights Out · hide and seek';b.onclick=()=>{club.close();lobby()};r.appendChild(b);sq.insertBefore(r,sq.firstChild)}
- return{frame,net,active:()=>S.active,stop,solo,lobby,S}})();
-
 function status(t){$('status').textContent=t}
 let shared=null;
 const hashNow=()=>decodeURIComponent(location.hash.slice(1));
@@ -4381,7 +4213,7 @@ function loop(now){
     const stamp=[Math.floor(player.p.x/8),Math.floor(player.p.z/8),R,tiles.size,chunks.size].join('/');
     if(stamp!==manage.stamp||now-(manage.last||0)>450){manage.stamp=stamp;manage.last=now;manage()}
   }
-  socialFrame(now,dt);kp.frame(now,dt);snowPark.frame(now,dt);lightsOut.frame(now,dt);if(frame%5===0)terrainFrame(now);
+  socialFrame(now,dt);kp.frame(now,dt);snowPark.frame(now,dt);if(frame%5===0)terrainFrame(now);
   if(!ready&&chunks.size>=24&&terrainReady(1)){ready=true;$('quick').hidden=false;$('socialStart').disabled=false;$('track').hidden=true;if(invited)setTimeout(()=>openClub(),0);$('go').disabled=false;$('go2').hidden=false;status('');
     const h=hashNow();shared=parseSpot(h);$('go').textContent=shared?'Go to the shared spot':'Explore the campus';
     if(h==='tour'){$('go2').textContent='Start the tour';$('go2').focus()}}

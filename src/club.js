@@ -46,7 +46,7 @@ function joinRoom(){
 function receive(d){
  if(typeof d.t==='string'&&d.t.startsWith('lk')){lkNet(d);return}
  if(d.t==='snow'||d.t==='snowhit'){snowPark.net(d);return}
- if(typeof d.t==='string'&&d.t.startsWith('lo')){lightsOut.net(d);return}
+ 
  if(d.t==='hello'){myId=d.i;room=d.room;offset=d.now-performance.now();pingAt=0;$('profile').hidden=true;$('connected').hidden=false;$('roomTitle').textContent=room;started=true;showIntro(false);note('Connected · close this panel to explore');page('squad')}
  if(d.t==='pong'){const n=performance.now();if(n-d.stamp<1000)offset=d.now-(n+d.stamp)/2}
  if(d.t==='note')note(d.text);

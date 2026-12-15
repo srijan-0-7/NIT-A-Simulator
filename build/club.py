@@ -15,9 +15,9 @@ def integrate(s,root):
     font=lambda w:base64.b64encode((Path(root)/'src'/'fonts'/f'pixelify-sans-latin-{w}-normal.woff2').read_bytes()).decode()
     sub('</style>',src('club.css')+src('tree.css')+src('home.css').replace('__PX400__',font(400)).replace('__PX700__',font(700))+src('lockdown/lockdown.css')+src('winter.css')+'</style>')
     s=s[:s.index('<div id="intro"')]+src('club.html')+s[s.index('<div id="keys">'):]
-    sub('</div>\n</div>\n<div id="gHud">','</div>\n</details></div>'+src('lobby.html')+src('tree.html')+src('lockdown/lockdown.html')+src('winter.html')+'<div id="gHud">')
+    sub('</div>\n</div>\n<div id="gHud">','</div>\n</details></div>'+src('lobby.html')+src('tree.html')+src('lockdown/lockdown.html')+'<div id="gHud">')
     sub('<div id="tools">','<div id="tools"><button id="network" title="O">Online</button><button id="more">More</button>')
-    sub('function status(t)',src('club.js')+src('tree.js')+src('home.js')+''.join(src('lockdown/'+f) for f in ['lk_maps.js','lk_sim.js','lk_bots.js','lk_view.js','lk_tasks.js','lk_ui.js'])+src('snow.js')+src('lightsout.js')+'\nfunction status(t)')
+    sub('function status(t)',src('club.js')+src('tree.js')+src('home.js')+''.join(src('lockdown/'+f) for f in ['lk_maps.js','lk_sim.js','lk_bots.js','lk_view.js','lk_tasks.js','lk_ui.js'])+src('snow.js')+'\nfunction status(t)')
     sub("function panelOpen(){return ","function panelOpen(){return lkClient.active||kp.opened()||club.open||")
     sub("if(e.target.tagName==='SELECT')return;", """if(club.open||lkClient.active)return;
   if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
@@ -30,7 +30,7 @@ def integrate(s,root):
     sub('else if(started&&!panelOpen()||started&&isTouch)update(dt);','else if(started&&!panelOpen()&&!current&&terrainReady())update(dt);')
     sub('if(!ready&&chunks.size>24){ready=true;',"""if(!ready&&chunks.size>=24&&terrainReady(1)){ready=true;$('socialStart').disabled=false;$('track').hidden=true;if(invited)setTimeout(()=>openClub(),0);""")
     sub('if(frame++%4===0||(!ready&&inflight<3))manage();',"""if(frame++%4===0||(!ready&&inflight<3))manage();
-  socialFrame(now,dt);kp.frame(now,dt);snowPark.frame(now,dt);lightsOut.frame(now,dt);if(frame%5===0)terrainFrame(now);""")
+  socialFrame(now,dt);kp.frame(now,dt);snowPark.frame(now,dt);if(frame%5===0)terrainFrame(now);""")
     sub("if(!ready)return;\n    if(hits(p))","if(!ready||!terrainReady())return;\n    if(hits(p))")
     sub('const b64=(await res.text()).trim(),bin=atob(b64);let buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);',"""let buf=new Uint8Array(await res.arrayBuffer());
     if(buf[0]!==31&&buf.length!==T*T*H){const bin=atob(new TextDecoder().decode(buf).trim());buf=Uint8Array.from(bin,c=>c.charCodeAt(0))}""")

@@ -28,11 +28,7 @@ use the ducts and sabotage the building. Report frozen students, call meetings a
 the Games panel. Play with bots anywhere, or online with 4 to 10 players where bots fill the empty seats.
 See [the design plan](docs/LOCKDOWN-PLAN.md).
 
-## Lights Out and the Snow Park
-
-**Lights Out** is hide and seek at night on central campus: hiders get 45 seconds, seekers carry torches
-and tag with E, tagged hiders join the seekers, and every hider sparkles every 30 seconds. Play it online
-from the Games or Online panel, or try solo practice against six hidden students.
+## The Snow Park
 
 **Snowballs**: press T anywhere on campus to throw one at friends, campus students or the snowmen in the Snow Park around the Tree of NITA, in any mode.
 See [the winter update plan](docs/WINTER-UPDATE-PLAN.md).

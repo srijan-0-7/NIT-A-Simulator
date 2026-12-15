@@ -8,7 +8,7 @@ from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 from websockets.datastructures import Headers
 ROOT=Path(__file__).parent/'site'
-import lockdown, lightsout
+import lockdown
 rooms={}
 clock=lambda: int(time.monotonic()*1000)
 LIVE={'bad','volley','tt'}
@@ -32,7 +32,7 @@ def asset(ws,req):
     return Response(200,'OK',h,raw)
 class Room:
     def __init__(self):
-        self.p={};self.lk=lockdown.Lobby(self);self.lo=lightsout.Rounds(self);self.matches={};self.cups={};self.week=time.strftime('%G-W%V',time.gmtime());self.rank={};self.inv={};self.party={};self.last={}
+        self.p={};self.lk=lockdown.Lobby(self);self.matches={};self.cups={};self.week=time.strftime('%G-W%V',time.gmtime());self.rank={};self.inv={};self.party={};self.last={}
     def emit(self,t,**data):send(self.p,t,**data)
     def roster(self):
         self.emit('roster',players=list(self.p.values()),matches=list(self.matches.values()),rank=self.rank)
@@ -79,7 +79,7 @@ class Room:
         now=clock()
         week=time.strftime('%G-W%V',time.gmtime())
         if self.week!=week:self.rank.clear();self.week=week;self.roster()
-        self.lk.tick(now);self.lo.tick(now)
+        self.lk.tick(now)
         for key,v in list(self.inv.items()):
             if now>v['expiry']:self.inv.pop(key)
         for m in list(self.matches.values()):
@@ -99,7 +99,6 @@ class Room:
         a=self.p[w];i=a['id'];t=d.get('t');now=clock()
         if not isinstance(t,str):return
         if t in lockdown.TYPES:return self.lk.act(w,a,t,d,now)
-        if t in lightsout.TYPES:return self.lo.act(w,a,t,d,now)
         if now-self.last.get((i,t),-10000)<{'move':55,'chat':700,'invite':700,'hit':100,'snow':240,'snowhit':200}.get(t,180):return
         if t not in ('move','chat','invite','hit','accept','leave','emote','ready','result','quitparty','ping','snow','snowhit'):return
         self.last[i,t]=now
@@ -213,7 +212,7 @@ async def connect(ws):
     except (ValueError,KeyError,TypeError,TimeoutError,ConnectionClosed,OverflowError):pass
     finally:
         if room and ws in room.p:
-            room.lk.gone(room.p[ws]['id']);room.lo.gone(room.p[ws]['id'])
+            room.lk.gone(room.p[ws]['id'])
             i=room.p.pop(ws)['id'];m=room.match(i)
             if m:room.stop(m,'Player disconnected')
             room.last={k:v for k,v in room.last.items() if k[0]!=i}

@@ -1,7 +1,7 @@
 
 // ---------- Snow Park: snowball fights around the Tree of NITA ----------
-// Inside the park anyone can throw unlimited snowballs (T, or the button on phones): solo, online and
-// during Lights Out. The thrower's client decides hits; the server relays throws and hits to the room.
+// Inside the park anyone can throw unlimited snowballs (T, or the button on phones): solo and online.
+// The thrower's client decides hits; the server relays throws and hits to the room.
 const snowPark=(()=>{
  const C={x:578.5,z:1202.5},R=42,G=14,SPEED=21;
  let built=false,hits=0,lastThrow=0;const balls=[],bits=[],men=[];

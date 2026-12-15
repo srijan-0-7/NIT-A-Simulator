@@ -1,7 +1,7 @@
 
 /* ---- Lockdown ---- */
 #lk canvas,#lkLobby canvas{position:static;inset:auto;display:block}
-body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,#near,#intro,#snowHud,#loHud,#loTorch){display:none!important}
+body.lk :is(#tools,#hud,#touch,#cross,#bar,#playPrompt,#kpPrompt,#terrain,#gHud,#near,#intro,#snowHud){display:none!important}
 #lk{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:Px,"Segoe UI",sans-serif;color:#f2f4f7;--u:min(1vw,1.8vh)}
 #lk>*{pointer-events:auto}
 #lk::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(2,3,8,.55) 100%)}#lk [hidden]{display:none!important}

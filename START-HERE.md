@@ -69,11 +69,6 @@ If the host leaves, the match ends. The host's browser knows every role, so play
 Run `node dev/lockdown_sim.js 200` for bot-only regression matches and `python -B -m unittest test_lockdown`
 for the matchmaking tests.
 
-## Lights Out and the Snow Park
+## The Snow Park
 
-* Lights Out: open Games (G) or Online and choose Lights Out. Online, a round starts when 4 people in the
-  room join, or 15 seconds after the first with at least 2. One seeker per four players. Hide for 45
-  seconds; seekers tag with E within 3 blocks; tagged players seek too. Hiders sparkle every 30 seconds.
-  The round lasts 5 minutes. Play stays inside central campus, on foot. Solo practice hides six students.
 * Snowballs: press T (or Throw on phones) anywhere on campus. Hit other players, campus students or the Snow Park snowmen around the Tree of NITA.
-* Tests: `python -B -m unittest test_lightsout` covers rounds, tags, sparkles and wins.

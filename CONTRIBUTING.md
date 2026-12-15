@@ -10,7 +10,7 @@ Fork the repository if you do not have write access. Clone your fork, create a b
 | src/modules/ | Sports, venues and seasonal effects |
 | src/club.js, src/club.css, src/club.html, src/lobby.html | Online client, interface and lobby |
 | src/lockdown/, lockdown.py | Lockdown mode: maps, simulation, bots, renderer, minigames, UI; server matchmaking |
-| src/lightsout.js, lightsout.py, src/snow.js, src/winter.* | Lights Out rounds and the Snow Park |
+| src/snow.js, src/winter.css | The Snow Park and snowballs |
 | src/home.js, src/home.css, src/fonts/ | Title screen: block logo, pixel icons, button textures and the rotating landmark backdrop |
 | server.py | Room state, WebSocket events and match rules |
 | build/build.py, build/club.py | Assemble the browser client |

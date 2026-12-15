@@ -1,5 +1,7 @@
 # Winter update: Lights Out, Snow Park, Tree of NITA fixes
 
+> Lights Out (section 3) was removed on 16 December 2026. The Snow Park and the tree fixes remain.
+
 ## 1. Tree of NITA fixes
 
 **Problems found**
