@@ -12,3 +12,4 @@ node_modules/
 .cloudflared/
 
 tree.sqlite3*
+dist/

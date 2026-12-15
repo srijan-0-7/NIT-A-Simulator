@@ -20,6 +20,23 @@ For remote play, see [hosting and controls](START-HERE.md). Multiplayer needs th
 
 Visit Knowledge Park to hang messages, react to shared ornaments and browse previous years. The tree is shared across all rooms on one server. See [privacy, backups and moderation](START-HERE.md#tree-of-nita) before inviting students.
 
+## Lockdown
+
+A social deduction mode set inside one campus building at a time: the CSE Department, Central Library,
+Administrative Block or Civil Engineering Department. Students do tasks; hidden impostors freeze them,
+use the ducts and sabotage the building. Report frozen students, call meetings and vote. Open it from
+the Games panel. Play with bots anywhere, or online with 4 to 10 players where bots fill the empty seats.
+See [the design plan](docs/LOCKDOWN-PLAN.md).
+
+## Lights Out and the Snow Park
+
+**Lights Out** is hide and seek at night on central campus: hiders get 45 seconds, seekers carry torches
+and tag with E, tagged hiders join the seekers, and every hider sparkles every 30 seconds. Play it online
+from the Games or Online panel, or try solo practice against six hidden students.
+
+**Snowballs**: press T anywhere on campus to throw one at friends, campus students or the snowmen in the Snow Park around the Tree of NITA, in any mode.
+See [the winter update plan](docs/WINTER-UPDATE-PLAN.md).
+
 ## What's playable
 
 - Explore with guest avatars, room and party chat, emotes and teleport requests.
@@ -34,5 +51,5 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the source map, build commands and p
 
 ## Credits
 
-Campus based on the [NIT Agartala Minecraft world](https://github.com/pragyaangaur/NIT-Agartala-Minecraft). See the in-game credits for map attribution, [Three.js license](THREE-LICENSE.txt) and [websockets license](websockets/LICENSE). The original handover describes the earlier solo version.
+Campus based on the [NIT Agartala Minecraft world](https://github.com/pragyaangaur/NIT-Agartala-Minecraft). See the in-game credits for map attribution, [Three.js license](THREE-LICENSE.txt), [websockets license](websockets/LICENSE) and the [Pixelify Sans font license](src/fonts/OFL-PixelifySans.txt) (SIL OFL 1.1). The original handover describes the earlier solo version.
 
