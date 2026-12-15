@@ -57,3 +57,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the source map, build commands and p
 
 Campus based on the [NIT Agartala Minecraft world](https://github.com/pragyaangaur/NIT-Agartala-Minecraft). See the in-game credits for map attribution, [Three.js license](THREE-LICENSE.txt), [websockets license](websockets/LICENSE) and the [Pixelify Sans font license](src/fonts/OFL-PixelifySans.txt) (SIL OFL 1.1). The original handover describes the earlier solo version.
 
+
+## Project status and roadmap
+
+See [HANDOVER.md](HANDOVER.md) for the current state and [docs/ROADMAP.md](docs/ROADMAP.md) for the plan to finish the game.
