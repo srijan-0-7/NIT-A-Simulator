@@ -24,6 +24,9 @@ const home=(()=>{
   quickMap:['tttttttttt','tggtttuutt','tgggtuuutt','ttggttuttt','ttrtttgggt','trrrttggtt','tttttttttt'],
   quickPlaces:['BBBBBBBB..','BDDDDDDBB.','BBBBBBBBBB','BDDDDDDBB.','BBBBBBBB..','...hh.....','...hh.....','..hhhh....'],
   kpGo:['....y....','...ggg...','..ggrgg..','.ggggggg.','...ggg...','..ggggu..','.gyggggg.','gggggGrgg','....h....','....h....'],
+  svSurvival:['..sssss...','.s.....s..','.....hs...','....h..s..','...h......','..h.......','.h........','h.........'],
+  svCreative:['gggggggg','gGgggGgg','GGgGGGgG','BDBBDBBB','BBBDBBDB','DBBBBDBB','BBDBBBBD','BBBBDBBB'],
+  svNew:['r.....r','.r...r.','..r.r..','...r...','..r.r..','.r...r.','r.....r'],
  };
  for(const[id,rows]of Object.entries(ICONS))$(id).style.setProperty('--ic',svg(rows));
  // Blocky surfaces for the buttons, drawn as 16x16 pixel noise.

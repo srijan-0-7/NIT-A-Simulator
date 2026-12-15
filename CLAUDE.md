@@ -16,10 +16,13 @@ site/            The deployable page. Serve this folder as-is. site/index.html i
 src/base/base.html   The viewer before the games/Christmas layer. Edit core viewer code (mesher, player, sky, UI) HERE.
 src/modules/sp_*.js  The games + venues + Christmas + polish layer, concatenated in this order:
                      core, racket, hoops_pens, more, venues, xmas, polish
-build/build.py   base.html + modules + exact-match hook patches -> site/index.html
+build/build.py   base.html + modules + exact-match hook patches, then build/club.py (online client, tree, title screen,
+                 Lockdown, Snow Park) and build/survival.py (Survival/Creative) patch the result -> site/index.html
+src/survival/     Survival/Creative layer (sv_*.js, sv.html, sv.css), joined by build/survival.py. Status: docs/SURVIVAL.md
+dev/tests/        Headless-Chrome tests over CDP: node dev/cdp.mjs dev/tests/<name>.mjs --url http://127.0.0.1:<port>/
 build/check.py   node --check on every inline script
 build/history/   Older patch scripts already baked into base.html. Reference only; do not re-run them.
-dev/serve.py     Local server on 127.0.0.1:8765 (add --debug to expose window.nitaDbg)
+dev/serve.py     Local static server (add --debug to expose window.nitaDbg and SV.debug; --port N)
 dev/sims.js      Console difficulty simulations and a memory check
 pipeline/        Python tools that turned the Minecraft world into tiles (scan, export, minimap, building finder)
 data/            Gym machine layout and the names/signs/people lists the exporter produced
@@ -33,7 +36,7 @@ python build/check.py      # must report 0 failed
 python dev/serve.py --debug
 ```
 Open http://127.0.0.1:8765/ and wait about 10 s for "Explore the campus". Test from the console with:
-- `nitaDbg` (from `dev/serve.py --debug` only) to drive games; `nitaView(x,y,z,yawRad,pitchRad,fly,tod)` places the camera from inside the page's code. `tod` is 0 day, 1 sunset, 2 night.
+- `nitaDbg` (from `dev/serve.py --debug` only) to drive games; `nitaDbg.ev(src)` runs code in the page's scope, for example `player.p.set(x,y,z)`. `tod` is 0 day, 1 sunset, 2 night.
 - `nitaDbg.startGame(nitaDbg.VENUES.find(v=>v.k==='cricket'),1)` to start a game. The second argument is the level: 0 Easy, 1 Normal, 2 Hard.
 - `nitaDbg.game` for live game state, and `nitaDbg.endGame(true)` to end it.
 - `nitaDbg.renderer.info.memory` for memory counts, and `dev/sims.js` for difficulty runs.

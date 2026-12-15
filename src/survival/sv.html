@@ -1,0 +1,29 @@
+<!-- survival / creative layer (src/survival/sv.html). Hidden unless body.sv is set by SV.start(). -->
+<div id="svHud" aria-hidden="true">
+  <div id="svCross"></div>
+  <div id="svCool" hidden></div>
+  <div id="svTarget"></div>
+  <div id="svTool"></div>
+  <pre id="svDebug" hidden></pre>
+  <div id="svEffects"></div>
+  <div id="svChat" role="log"></div>
+  <div id="svNote" role="status"></div>
+  <div id="svBottom">
+    <div id="svItemName"></div>
+    <div id="svStats">
+      <div class="l"><div id="svAbs" class="ic"></div><div id="svArmor" class="ic"></div><div id="svHearts" class="ic"></div></div>
+      <div class="r"><div id="svAir" class="ic"></div><div id="svFood" class="ic"></div></div>
+    </div>
+    <div id="svXp"><div id="svXpFill"></div><span id="svLvl"></span></div>
+    <div id="svHotWrap"><div id="svOff" class="svSlot" hidden></div><div id="svHot"></div></div>
+  </div>
+  <div id="svTouch"><button id="svTMine">Mine</button><button id="svTUse">Use</button><button id="svTInv">Bag</button></div>
+</div>
+<div id="svHurt"></div><div id="svFx"></div>
+<button id="svClickMsg">Click to play</button>
+<div id="svScreen" class="svPanel"></div>
+<div id="svCursor" class="svSlot" hidden></div>
+<div id="svTip" hidden></div>
+<div id="svPause" class="svMenu"><div id="svPauseBody"></div></div>
+<div id="svDeath" class="svMenu"><div><h2>You died!</h2><p id="svDeathMsg"></p><p id="svDeathScore"></p><button id="svRespawn" class="primary">Respawn</button><button id="svDeathQuit">Title screen</button></div></div>
+<div id="svLoading" class="svMenu"><div><h2>Preparing your world…</h2></div></div>

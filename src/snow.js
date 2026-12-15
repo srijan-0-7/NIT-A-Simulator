@@ -12,10 +12,12 @@ const snowPark=(()=>{
  hud.querySelector('button').onclick=()=>toss();
  const inPark=()=>Math.hypot(player.p.x-C.x,player.p.z-C.z)<R;
  // snowballs fly anywhere on campus; the park just has the snow, the snowmen and the sign
- const can=()=>started&&!panelOpen()&&!game&&!current&&!lkClient.active&&!kp.opened();
+ const can=()=>!SV.on&&started&&!panelOpen()&&!game&&!current&&!lkClient.active&&!kp.opened();
  let shownUntil=0;
  // campus student figures, bucketed by 8-block cells, so snowballs can hit them too
  let crowd=null;function people(){if(crowd)return crowd;crowd=new Map();for(const p of W.people||[]){const k=Math.floor(p[0]/8)+','+Math.floor(p[2]/8);if(!crowd.has(k))crowd.set(k,[]);crowd.get(k).push(p)}return crowd}
+ // snow, drifts, forts, snowmen and the sign are meshes, not blocks: Survival and Creative edit the ground, so they leave
+ const parts=[];let cleared=false;
  function build(){
   if(built||groundAt(C.x,C.z+20)==null||groundAt(C.x-25,C.z)==null||groundAt(C.x+25,C.z)==null||groundAt(C.x,C.z-30)==null)return;built=true;C.y0=groundAt(C.x|0,C.z+20|0);
   const b=MB(),hash=(x,z)=>{const h=Math.sin(x*127.1+z*311.7)*43758.5453;return h-Math.floor(h)};
@@ -45,13 +47,13 @@ const snowPark=(()=>{
    m.box(-.55,0,-.55,.55,1,.55,0xf6f9ff);m.box(-.42,1,-.42,.42,1.75,.42,0xf2f6fc);m.box(-.32,1.75,-.32,.32,2.35,.32,0xf6f9ff);
    m.box(-.36,2.35,-.36,.36,2.42,.36,0x222222);m.box(-.25,2.42,-.25,.25,2.8,.25,0x222222);m.box(-.12,2.05,.32,-.04,2.13,.36,0x111111);m.box(.04,2.05,.32,.12,2.13,.36,0x111111);
    m.box(-.04,1.9,.32,.04,1.98,.62,0xf07a1a);m.box(-.4,1.6,.42,.4,1.7,.46,0xc62828);m.box(.42,1.3,-.03,1.1,1.36,.03,0x6b4423);m.box(-1.1,1.3,-.03,-.42,1.36,.03,0x6b4423);
-   const g=new THREE.Group();g.add(m.mesh(litMat()));g.position.set(x,y,z);g.rotation.y=yaw;scene.add(g);decor(g);men.push({g,x,y,z,wob:0})}
+   const g=new THREE.Group();g.add(m.mesh(litMat()));g.position.set(x,y,z);g.rotation.y=yaw;scene.add(g);decor(g);parts.push(g);men.push({g,x,y,z,wob:0})}
   for(const[dx,dz,len,rot]of[[-20,-4,7,0],[20,2,7,Math.PI/2]]){const x0=C.x+dx,z0=C.z+dz,y=groundAt(x0|0,z0|0);if(y==null)continue;
    for(let i=0;i<len;i++){const x=x0+(rot?0:i-len/2),z=z0+(rot?i-len/2:0);b.box(x,y,z,x+1,y+(i%2?1.1:1.3),z+1,0xeef4fb)}}
-  const g=new THREE.Group();g.add(b.mesh(litMat()));scene.add(g);decor(g);
+  const g=new THREE.Group();g.add(b.mesh(litMat()));scene.add(g);decor(g);parts.push(g);
   kpDecor();
   const sign=textPlane(['SNOW PARK','press T to throw'],{w:4.4,h:1.5,bg:'#1d3557',fg:'#f1faee',font:'48px Silkscreen, monospace',px:640});
-  const sy=groundAt(C.x+4|0,C.z+30|0);if(sy!=null){sign.position.set(C.x+4,sy+2.4,C.z+30);scene.add(sign);decor(sign)}}
+  const sy=groundAt(C.x+4|0,C.z+30|0);if(sy!=null){sign.position.set(C.x+4,sy+2.4,C.z+30);scene.add(sign);decor(sign);parts.push(sign)}}
  // ---- Christmas in Knowledge Park: arches of lights, candy canes, giant baubles, a reindeer sleigh,
  // lantern posts with light strings, wreaths and snowflakes. Part of the festive layer (X toggles it).
  function kpDecor(){
@@ -148,6 +150,7 @@ const snowPark=(()=>{
   post('snow',{o:[o.x,o.y,o.z].map(n=>+n.toFixed(2)),v:[v.x,v.y,v.z].map(n=>+n.toFixed(2))})}
  function burst(p){for(let i=0;i<9;i++){const m=new THREE.Mesh(bitGeo,bitMat);m.position.copy(p);m.userData.v=new THREE.Vector3((Math.random()-.5)*3,1+Math.random()*2.5,(Math.random()-.5)*3);scene.add(m);bits.push({m,t:0})}}
  function frame(now,dt){
+  if(SV.on&&built&&!cleared){cleared=true;for(const o of parts)o.parent?.remove(o);men.length=0}
   if(!built&&Math.hypot(player.p.x-C.x,player.p.z-C.z)<120)build();
   const show=can()&&(inPark()||now<shownUntil);if(hud.hidden===show)hud.hidden=!show;
   for(const s of men)if(s.wob>0){s.wob=Math.max(0,s.wob-dt*2.5);s.g.rotation.z=Math.sin(s.wob*18)*s.wob*.25}

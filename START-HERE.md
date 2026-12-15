@@ -69,6 +69,16 @@ If the host leaves, the match ends. The host's browser knows every role, so play
 Run `node dev/lockdown_sim.js 200` for bot-only regression matches and `python -B -m unittest test_lockdown`
 for the matchmaking tests.
 
+## Survival and Creative
+
+* Choose Survival or Creative on the title screen. Both are single-player and work without the server.
+* Survival: hold left click to mine, right click to place or use, E for inventory and crafting, Q drop, F swap hands,
+  1-9 or the wheel for the hotbar, F3 debug, F5 camera, Esc pause and Settings. Creative: E opens every item,
+  double-tap Space to fly, blocks break instantly.
+* The world, inventories and containers are saved in this browser (IndexedDB). New world on the title screen deletes it.
+  Clearing site data also deletes it. Quitting to the title screen saves first.
+* Game venues and key landmarks cannot be broken. The Rules menu can widen or turn off that protection.
+
 ## The Snow Park
 
 * Snowballs: press T (or Throw on phones) anywhere on campus. Hit other players, campus students or the Snow Park snowmen around the Tree of NITA.

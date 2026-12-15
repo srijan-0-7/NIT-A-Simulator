@@ -11,9 +11,11 @@ Fork the repository if you do not have write access. Clone your fork, create a b
 | src/club.js, src/club.css, src/club.html, src/lobby.html | Online client, interface and lobby |
 | src/lockdown/, lockdown.py | Lockdown mode: maps, simulation, bots, renderer, minigames, UI; server matchmaking |
 | src/snow.js, src/winter.css | The Snow Park and snowballs |
+| src/survival/, build/survival.py | Survival and Creative: blocks, items, recipes, world simulation, mobs, redstone, UI ([docs/SURVIVAL.md](docs/SURVIVAL.md)) |
+| dev/cdp.mjs, dev/tests/ | Headless-Chrome browser tests for Survival, Creative and the viewer |
 | src/home.js, src/home.css, src/fonts/ | Title screen: block logo, pixel icons, button textures and the rotating landmark backdrop |
 | server.py | Room state, WebSocket events and match rules |
-| build/build.py, build/club.py | Assemble the browser client |
+| build/build.py, build/club.py, build/survival.py | Assemble the browser client |
 | site/ | Generated page, library, map and 64 terrain tiles |
 | pipeline/, data/ | World conversion scripts and source data |
 
@@ -27,6 +29,8 @@ Run from the repository root with Python 3.11+ and Node.js installed.
 python build/build.py
 python build/check.py
 python test_online.py -v
+python dev/serve.py --debug --port 8781
+node dev/cdp.mjs dev/tests/sv_core.mjs --url http://127.0.0.1:8781/
 python server.py
 ```
 

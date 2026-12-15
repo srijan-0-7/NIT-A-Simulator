@@ -28,6 +28,13 @@ use the ducts and sabotage the building. Report frozen students, call meetings a
 the Games panel. Play with bots anywhere, or online with 4 to 10 players where bots fill the empty seats.
 See [the design plan](docs/LOCKDOWN-PLAN.md).
 
+## Survival and Creative
+
+Single-player Survival and Creative modes on the real campus: mine, build, craft, farm, smelt, enchant, brew,
+wire redstone and fight mobs at night. Choose **Survival** or **Creative** on the title screen. Your world is saved
+in the browser, so it works on static hosts too. Venues and landmarks are protected by default.
+See [docs/SURVIVAL.md](docs/SURVIVAL.md).
+
 ## The Snow Park
 
 **Snowballs**: press T anywhere on campus to throw one at friends, campus students or the snowmen in the Snow Park around the Tree of NITA, in any mode.

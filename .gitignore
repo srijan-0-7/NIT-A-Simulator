@@ -13,3 +13,4 @@ node_modules/
 
 tree.sqlite3*
 dist/
+dev/tests/out/

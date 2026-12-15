@@ -154,9 +154,11 @@ body.gaming.touch #gBtns{display:flex}body.gaming.touch #gHelp{display:none}
 {
 // ---------- mesher, shared by the worker and the main-thread fallback ----------
 function mesherSrc(){
-  const T=256; let H=80,X0=32,Z0=64,Y0=46,SH,COL,OPQ,GLOW,EMI,TRN;
+  const T=256; let H=80,X0=32,Z0=64,Y0=46,SH,COL,OPQ,GLOW,EMI,TRN,LUM=null,LON=0,TERR=null;
+  const EMIT=new Map(); // tile -> emitter indices, kept only while block light is on (survival)
   const tiles=new Map();
-  const BOX={1:[[0,0,0,16,16,16]],2:[[0,0,0,16,8,16]],3:[[0,8,0,16,16,16]],4:[[0,0,0,16,1,16]],5:[[0,0,0,16,3,16]],6:[[0,13,0,16,16,16]],8:[[6,0,6,10,16,10]],9:[[0,0,7,16,16,9]],10:[[7,0,0,9,16,16]],11:[[0,0,7,16,16,9],[7,0,0,9,16,7],[7,0,9,9,16,16]],13:[[4,0,4,12,8,12]],14:[[0,0,0,16,16,2]],15:[[0,0,14,16,16,16]],16:[[0,0,0,2,16,16]],17:[[14,0,0,16,16,16]],18:[[0,0,0,16,14,16]]};
+  const BOX={1:[[0,0,0,16,16,16]],2:[[0,0,0,16,8,16]],3:[[0,8,0,16,16,16]],4:[[0,0,0,16,1,16]],5:[[0,0,0,16,3,16]],6:[[0,13,0,16,16,16]],8:[[6,0,6,10,16,10]],9:[[0,0,7,16,16,9]],10:[[7,0,0,9,16,16]],11:[[0,0,7,16,16,9],[7,0,0,9,16,7],[7,0,9,9,16,16]],13:[[4,0,4,12,8,12]],19:[[7,0,7,9,10,9]],20:[[0,0,0,16,15,16]],21:[[1,0,1,15,16,15]],23:[[1,0,1,15,14,15]],24:[[1,0,1,15,8,15]],25:[[1,0,1,15,1,15]],26:[[5,0,6,11,2,10]],
+    27:[[0,0,0,16,8,16],[0,8,0,16,16,8]],28:[[0,0,0,16,8,16],[0,8,8,16,16,16]],29:[[0,0,0,16,8,16],[8,8,0,16,16,16]],30:[[0,0,0,16,8,16],[0,8,0,8,16,16]],31:[[7,0,7,9,16,9]],32:[[0,0,0,16,12,16]],33:[[0,0,0,16,9,16]],14:[[0,0,0,16,16,2]],15:[[0,0,14,16,16,16]],16:[[0,0,0,2,16,16]],17:[[14,0,0,16,16,16]],18:[[0,0,0,16,14,16]]};
   const SHADE=[[0.78,0.78],[0.5,1.0],[0.88,0.88]]; // per axis: [neg,pos]
   function get(x,y,z){
     if(y<0)return 255; if(y>=H)return 0;
@@ -165,12 +167,41 @@ function mesherSrc(){
     return t[(((lz&255)<<8)|(lx&255))*H+y];
   }
   function hash(x,y,z){let h=(x*374761393+y*668265263+z*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))&255)/255}
-  function init(m){H=m.h;X0=m.x0;Z0=m.z0;Y0=m.y0;SH=m.sh;COL=m.col;OPQ=m.opq;GLOW=m.glow;EMI=m.emi;TRN=m.trn}
+  function init(m){H=m.h;X0=m.x0;Z0=m.z0;Y0=m.y0;SH=m.sh;COL=m.col;OPQ=m.opq;GLOW=m.glow;EMI=m.emi;TRN=m.trn;
+    const on=m.lon|0;LUM=m.lum||null;TERR=m.terr||null;if(on!==LON){LON=on;EMIT.clear();if(LON&&LUM)for(const[k,b]of tiles)index(k,b)}}
+  // block light: every light-emitting voxel of a tile, found once when the tile arrives and kept current on edits
+  function index(k,b){const L=[];for(let i=0;i<b.length;i++)if(LUM[b[i]])L.push(i);EMIT.set(k,L)}
+  function addTile(k,b){tiles.set(k,b);if(LON&&LUM)index(k,b)}
+  function dropTile(k){tiles.delete(k);EMIT.delete(k)}
+  function note(k,i,o,id){if(!LON||!LUM)return;const L=EMIT.get(k);if(!L)return;if(LUM[o]){const j=L.indexOf(i);if(j>=0)L.splice(j,1)}if(LUM[id])L.push(i)}
+  function setv(k,i,id){const t=tiles.get(k);if(!t)return;const o=t[i];t[i]=id;note(k,i,o,id)}
+  function lightGrid(cx,cz){
+    if(!LON||!LUM)return null;
+    const M=14,G=32+2*M,bx=X0+cx*32-M,bz=Z0+cz*32-M,em=[];
+    for(let tz=Math.floor((bz-Z0)/T);tz<=Math.floor((bz+G-1-Z0)/T);tz++)for(let tx=Math.floor((bx-X0)/T);tx<=Math.floor((bx+G-1-X0)/T);tx++){
+      const L=EMIT.get(tx+','+tz);if(!L)continue;const t=tiles.get(tx+','+tz);
+      for(const i of L){const c=(i/H)|0,y=i-c*H,x=X0+tx*T+(c&255)-bx,z=Z0+tz*T+(c>>8)-bz;if(x>=0&&z>=0&&x<G&&z<G)em.push((y*G+z)*G+x,LUM[t[i]])}}
+    if(!em.length)return null;
+    const CB=new Array(G*G),CO=new Int32Array(G*G);
+    for(let z=0;z<G;z++)for(let x=0;x<G;x++){const lx=bx+x-X0,lz=bz+z-Z0;if(lx<0||lz<0)continue;CB[z*G+x]=tiles.get((lx>>8)+','+(lz>>8));CO[z*G+x]=(((lz&255)<<8)|(lx&255))*H}
+    const N=G*G*H,Lt=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+    for(let j=0;j<em.length;j+=2){if(Lt[em[j]]<em[j+1]){Lt[em[j]]=em[j+1];q[qt++]=em[j]}}
+    const GG=G*G;
+    while(qh<qt){const g=q[qh++],l=Lt[g];if(l<=1)continue;const y=(g/GG)|0,r=g-y*GG,z=(r/G)|0,x=r-z*G;
+      for(let n=0;n<6;n++){let nx=x,ny=y,nz=z;if(n===0)nx--;else if(n===1)nx++;else if(n===2)nz--;else if(n===3)nz++;else if(n===4)ny--;else ny++;
+        if(nx<0||nz<0||ny<0||nx>=G||nz>=G||ny>=H)continue;const ng=(ny*G+nz)*G+nx;if(Lt[ng]>=l-1)continue;
+        const b=CB[nz*G+nx];if(b&&OPQ[b[CO[nz*G+nx]+ny]])continue;Lt[ng]=l-1;if(qt<N)q[qt++]=ng}}
+    return{L:Lt,bx,bz,G}}
   function mesh(cx,cz){
     const O={p:[],c:[],i:[],t:[]},R={p:[],c:[],i:[],t:[]},E=[];
     const TOPH=new Int16Array(34*34);
     for(let dz=0;dz<34;dz++)for(let dx=0;dx<34;dx++){let t=-1;const gx=X0+cx*32-1+dx,gz=Z0+cz*32-1+dz;for(let yy=H-1;yy>=0;yy--){if(OPQ[get(gx,yy,gz)]){t=yy;break}}TOPH[dz*34+dx]=t}
-    const cov=(x,y,z)=>{const dx=x-X0-cx*32+1,dz=z-Z0-cz*32+1;if(dx<0||dz<0||dx>33||dz>33)return 1;return y<TOPH[dz*34+dx]?0.6:1};
+    // underground darkness (survival only): below the natural ground of a column it is dark unless something lights it
+    const TT=LON&&TERR?new Int16Array(34*34):null;
+    if(TT)for(let dz=0;dz<34;dz++)for(let dx=0;dx<34;dx++){let t=-1;const gx=X0+cx*32-1+dx,gz=Z0+cz*32-1+dz;for(let yy=Math.min(H-1,TOPH[dz*34+dx]);yy>=0;yy--){if(TERR[get(gx,yy,gz)]){t=yy;break}}TT[dz*34+dx]=t}
+    const cov=(x,y,z)=>{const dx=x-X0-cx*32+1,dz=z-Z0-cz*32+1;if(dx<0||dz<0||dx>33||dz>33)return 1;const i=dz*34+dx;return y<TOPH[i]?(TT&&y<TT[i]-1?0.2:0.6):1};
+    const LG=lightGrid(cx,cz);let BL=0;
+    const blAt=(x,y,z)=>{if(!LG||y<0||y>=H)return 0;const gx=x-LG.bx,gz=z-LG.bz;if(gx<0||gz<0||gx>=LG.G||gz>=LG.G)return 0;return LG.L[(y*LG.G+gz)*LG.G+gx]};
     const bx=X0+cx*32,bz=Z0+cz*32;
     const c=[0,0,0],n=[0,0,0];
     const CST=[[0,0],[1,0],[1,1],[0,1]];
@@ -180,7 +211,7 @@ function mesherSrc(){
         const P=v[k];B.p.push(P[0],P[1],P[2]);const f=ao?ao[k]:1;B.c.push(r*f|0,g*f|0,b*f|0,a);
         const lx=P[0]-ox,ly=P[1]-oy,lz=P[2]-oz;
         const st=ax===1?[lx,lz]:ax===0?[lz,ly]:ax===2?[lx,ly]:CST[k];
-        B.t.push(Math.round(st[0]*16),Math.round(st[1]*16),L,Math.min(65535,lt*f*1000|0));
+        B.t.push(Math.round(st[0]*16),Math.round(st[1]*16),L,Math.min(4095,lt*f*1000|0)+BL*4096);
       }
       if(ao&&ao[0]+ao[2]<ao[1]+ao[3])B.i.push(base+1,base+2,base+3,base+1,base+3,base);
       else B.i.push(base,base+1,base+2,base,base+2,base+3);
@@ -195,6 +226,7 @@ function mesherSrc(){
       const B=trn?R:O, alpha=trn?((COL[id*4+3]&254)|GLOW[id]):(EMI[id]?255:0);
       const wy=y+Y0;
       if(EMI[id])E.push(x+.5,wy+.5,z+.5);
+      if(LG)BL=Math.max(blAt(x,y,z),blAt(x,y+1,z));
       if(s===7){ // cross plant
         const v1=[[x+.15,wy,z+.15],[x+.85,wy,z+.85],[x+.85,wy+.9,z+.85],[x+.15,wy+.9,z+.15]];
         const v2=[[x+.85,wy,z+.15],[x+.15,wy,z+.85],[x+.15,wy+.9,z+.85],[x+.85,wy+.9,z+.15]];
@@ -205,6 +237,7 @@ function mesherSrc(){
         for(let a=0;a<3;a++)for(let sg=-1;sg<=1;sg+=2){
           n[0]=x;n[1]=y;n[2]=z;n[a]+=sg;
           const nb=get(n[0],n[1],n[2]); if(OPQ[nb])continue;
+          if(LG)BL=blAt(n[0],n[1],n[2]);
           const u=(a+1)%3,v=(a+2)%3, sh=SHADE[a][sg>0?1:0]*cov(n[0],n[1],n[2]);
           const corners=sg>0?[[0,0],[1,0],[1,1],[0,1]]:[[0,0],[0,1],[1,1],[1,0]];
           const vs=[],ao=[];
@@ -239,14 +272,14 @@ function mesherSrc(){
     const pack=B=>({p:new Float32Array(B.p),c:new Uint8Array(new Uint8ClampedArray(B.c).buffer),i:new Uint32Array(B.i),t:new Uint16Array(B.t)});
     return{o:pack(O),t:pack(R),e:new Float32Array(E)};
   }
-  return{init,mesh,tiles};
+  return{init,mesh,tiles,BOX,addTile,dropTile,setv,note};
 }
 const workerBody=`const M=(${mesherSrc.toString()})();
 onmessage=e=>{const d=e.data;
  if(d.type==='init')M.init(d);
- else if(d.type==='tile')M.tiles.set(d.k,d.buf);
- else if(d.type==='drop')M.tiles.delete(d.k);
- else if(d.type==='set'){const t=M.tiles.get(d.k);if(t)t[d.i]=d.id}
+ else if(d.type==='tile')M.addTile(d.k,d.buf);
+ else if(d.type==='drop')M.dropTile(d.k);
+ else if(d.type==='set')M.setv(d.k,d.i,d.id);
  else if(d.type==='mesh'){const r=M.mesh(d.cx,d.cz);postMessage({type:'mesh',key:d.key,gen:d.gen,r},[r.o.p.buffer,r.o.c.buffer,r.o.i.buffer,r.o.t.buffer,r.t.p.buffer,r.t.c.buffer,r.t.i.buffer,r.t.t.buffer,r.e.buffer])}
 };`;
 
@@ -410,10 +443,11 @@ let atlasData=null;
 
 const U={fogc:{value:new THREE.Color(0x9cc8f0)},fogn:{value:150},fogf:{value:256},light:{value:new THREE.Color(1,1,1)},atlas:{value:null},tex:{value:TEX2?1:0},
   sunDir:{value:new THREE.Vector3(.35,.8,.45).normalize()},sunCol:{value:new THREE.Color(1,1,1)},ambCol:{value:new THREE.Color(.8,.8,.9)},skyTop:{value:new THREE.Color(0x3f7fdc)},skyHor:{value:new THREE.Color(0xbcdcf4)},
-  time:{value:0},wl:{value:-99},lamp:{value:0},stars:{value:0},moon:{value:0},cloudCol:{value:new THREE.Color(1,1,1)}};
-const vs=`attribute vec4 acol;attribute vec4 at;varying vec4 vc;varying vec3 vt,vw;varying float vl,vd;
-void main(){vc=acol;vt=vec3(at.x/16.,1.-at.y/16.,at.z);vl=at.w/1000.;vw=position;vec4 mv=modelViewMatrix*vec4(position,1.);vd=length(mv.xyz);gl_Position=projectionMatrix*mv;}`;
-const fsHead=`uniform vec3 fogc,light,sunDir,sunCol,ambCol,skyTop,skyHor;uniform float fogn,fogf,tex,time,wl,lamp;varying vec4 vc;varying vec3 vt,vw;varying float vl,vd;
+  time:{value:0},wl:{value:-99},lamp:{value:0},blk:{value:0},stars:{value:0},moon:{value:0},cloudCol:{value:new THREE.Color(1,1,1)}};
+const vs=`attribute vec4 acol;attribute vec4 at;varying vec4 vc;varying vec3 vt,vw;varying float vl,vd,vb;
+void main(){vc=acol;vt=vec3(at.x/16.,1.-at.y/16.,at.z);vl=mod(at.w,4096.)/1000.;vb=floor(at.w/4096.)/15.;vw=position;vec4 mv=modelViewMatrix*vec4(position,1.);vd=length(mv.xyz);gl_Position=projectionMatrix*mv;}`;
+const fsHead=`uniform vec3 fogc,light,sunDir,sunCol,ambCol,skyTop,skyHor;uniform float fogn,fogf,tex,time,wl,lamp,blk;varying vec4 vc;varying vec3 vt,vw;varying float vl,vd,vb;
+vec3 BLK(vec3 b){return b*blk*vb*vb*vec3(1.,.8,.55)*1.15;}
 // Directional aerial perspective, fading to the horizon at the streaming boundary.
 vec3 air(vec3 rgb){
  float u=clamp(vd/fogf,0.,1.);
@@ -425,10 +459,10 @@ vec3 N(){return normalize(cross(dFdx(vw),dFdy(vw)));}vec3 L(vec3 n){vec3 hemi=am
  return mix(hemi,sunCol,max(dot(n,sunDir),0.));}`+(TEX2?`uniform highp sampler2DArray atlas;vec4 T(){return texture(atlas,vt);}`:`vec4 T(){return vec4(1.);}`);
 const matO=new THREE.ShaderMaterial({uniforms:U,extensions:{derivatives:true},vertexShader:vs,fragmentShader:fsHead+`
 void main(){vec4 tx=T();if(tex>.5&&tx.a<.5)discard;vec3 b=tex>.5?tx.rgb*vl:vc.rgb;
-vec3 c=vc.a>.5?b*mix(vec3(1.05),vec3(1.7,1.45,1.1),lamp):b*L(N())*light;gl_FragColor=vec4(air(c),1.);}`});
+vec3 c=vc.a>.5?b*mix(vec3(1.05),vec3(1.7,1.45,1.1),lamp):b*L(N())*light+BLK(tex>.5?tx.rgb:vc.rgb);gl_FragColor=vec4(air(c),1.);}`});
 const matT=new THREE.ShaderMaterial({uniforms:U,extensions:{derivatives:true},vertexShader:vs,transparent:true,depthWrite:false,fragmentShader:fsHead+`
 void main(){vec4 tx=T();float a8=floor(vc.a*255.+.5);bool g=mod(a8,2.)>.5;vec3 b=tex>.5?tx.rgb*vl:vc.rgb;float al=tex>.5?tx.a:vc.a;
-vec3 n=N();vec3 c=b*L(n)*light;
+vec3 n=N();vec3 c=b*L(n)*light+BLK(tex>.5?tx.rgb:vc.rgb);
 if(abs(vt.z-wl-1.)<1.6){vec3 v=normalize(vw-cameraPosition);vec2 ripple=sin(vw.xz*vec2(1.4,1.9)+time*vec2(1.15,-.93))*.041
  +cos((vw.zx+.47*vw.xz)*3.1+time*1.7)*.018;
  vec3 nn=normalize(n+vec3(ripple.x,0.,ripple.y)*(1.-smoothstep(18.,96.,vd)));
@@ -566,8 +600,8 @@ function getB(x,y,z){
 function setB(x,y,z,id){
   const yi=y-Y0;if(yi<0||yi>=H)return false;
   const k=tileKey(x,z);const t=k&&tiles.get(k);if(!t)return false;
-  const i=((((z-Z0)&255)<<8)|((x-X0)&255))*H+yi;t[i]=id;pinned.add(k);
-  if(worker)worker.postMessage({type:'set',k,i,id});
+  const i=((((z-Z0)&255)<<8)|((x-X0)&255))*H+yi;const o=t[i];t[i]=id;pinned.add(k);
+  if(worker)worker.postMessage({type:'set',k,i,id});else if(local)local.note(k,i,o,id);
   const cx=Math.floor((x-X0)/32),cz=Math.floor((z-Z0)/32),lx=(x-X0)&31,lz=(z-Z0)&31;
   remesh(cx,cz);if(lx===0)remesh(cx-1,cz);if(lx===31)remesh(cx+1,cz);if(lz===0)remesh(cx,cz-1);if(lz===31)remesh(cx,cz+1);
   return true;
@@ -584,7 +618,7 @@ async function loadTile(k){
     const b64=(await res.text()).trim(),bin=atob(b64);let buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
     if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     tiles.set(k,buf);loadedBytes+=buf.length;
-    if(worker)worker.postMessage({type:'tile',k,buf});else local.tiles.set(k,buf);
+    if(worker)worker.postMessage({type:'tile',k,buf});else local.addTile(k,buf);
     return true;
   })();
   tileLoading.set(k,p);
@@ -650,7 +684,7 @@ async function manage(){
   for(const[key,c]of chunks){const[cx,cz]=key.split(',').map(Number);if(Math.hypot(cx*32+16-px,cz*32+16-pz)>R+80){drop(c);chunks.delete(key)}}
   for(const k of[...tiles.keys()]){if(pinned.has(k))continue;const[tx,tz]=k.split(',').map(Number);
     const dx=Math.max(tx*T-px,0,px-(tx+1)*T),dz=Math.max(tz*T-pz,0,pz-(tz+1)*T);
-    if(Math.hypot(dx,dz)>R+200){tiles.delete(k);if(worker)worker.postMessage({type:'drop',k});else local.tiles.delete(k)}}
+    if(Math.hypot(dx,dz)>R+200){tiles.delete(k);if(worker)worker.postMessage({type:'drop',k});else local.dropTile(k)}}
 }
 
 // ---------- player ----------
@@ -1158,7 +1192,7 @@ fetch('world.json').then(r=>r.json()).then(w=>{
     worker.onmessage=e=>onMesh(e.data);worker.onerror=()=>{status('Worker failed, meshing on the main thread');fallback()};
     worker.postMessage(init);
   }catch(e){fallback()}
-  function fallback(){worker=null;local=mesherSrc();local.init(init);for(const[k,b]of tiles)local.tiles.set(k,b);pending.clear();inflight=0}
+  function fallback(){worker=null;local=mesherSrc();local.init(init);for(const[k,b]of tiles)local.addTile(k,b);pending.clear();inflight=0}
   const ids=Object.fromEntries(PAL.map((p,i)=>[p[0]+'/'+p[1],i]));
   if(TEX2){const A=buildAtlas();U.atlas.value=A.t;atlasData=A.data}else $('bTex').hidden=true;
   hot=HOT.map(nm=>ids[nm+'/1']).filter(x=>x!==undefined);drawBar();

@@ -114,6 +114,8 @@ i=s.index('<meta name="claude:search" content="');j=s.index('">',i)
 s=s[:i]+'<meta name="claude:search" content="A block-world explorer of the NIT Agartala campus that runs in a web browser, built from the NIT Agartala Minecraft world, in a Christmas edition. Walk or fly around the campus in first person at sunset with gentle snow, coloured lights, a glowing Christmas tree in Knowledge Park and Merry Christmas signs. Jump to buildings from a list or a map, switch between day, sunset and night, watch a sunset flyover tour, share a link to an exact spot, and play arcade mini-games against the computer: badminton and table tennis in the ABV indoor hall, a basketball shootout in the dome arena, a penalty shootout in the stadium, a 50 m swimming race, bench press and treadmill in the gym, and cricket batting and volleyball at the RNT ground. Voxel sandbox look with pixel-art block textures, a gradient sky, blocky clouds and soft glow.'+s[j:]
 from club import integrate
 s=integrate(s,ROOT)
+from survival import integrate as integrate_survival
+s=integrate_survival(s,ROOT)
 open(P,'w',encoding='utf8').write(s)
 print('ok',len(s))
 

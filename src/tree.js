@@ -202,10 +202,10 @@ const kp=(()=>{
  $('kpGo').onclick=prompt.onclick=()=>open();$('kpExit').onclick=close;
  window.addEventListener('keydown',e=>{
   if(opened()){if(e.code==='Escape')close();e.stopImmediatePropagation()}
-  else if(e.code==='KeyY'&&near()&&started&&!panelOpen()&&!game&&!tour&&!current){e.stopImmediatePropagation();open()}
+  else if(e.code==='KeyY'&&!SV.on&&near()&&started&&!panelOpen()&&!game&&!tour&&!current){e.stopImmediatePropagation();open()}
  },true);
  function pick(e){
-  if(game||tour||current||!started||!near()||(!opened()&&panelOpen()))return;
+  if(SV.on||game||tour||current||!started||!near()||(!opened()&&panelOpen()))return;
   const x=locked?0:e.clientX/innerWidth*2-1,y=locked?0:1-e.clientY/innerHeight*2;
   ray.setFromCamera({x,y},camera);
   const hit=ray.intersectObjects(meshes,false).find(h=>{
@@ -222,7 +222,7 @@ const kp=(()=>{
  canvas.addEventListener('touchstart',e=>{if(opened())e.stopImmediatePropagation()},true);
  function frame(now,dt){
   const active=opened(),closeBy=near();
-  prompt.hidden=!(closeBy&&started&&!panelOpen()&&!game&&!tour&&!current);
+  prompt.hidden=!(!SV.on&&closeBy&&started&&!panelOpen()&&!game&&!tour&&!current);
   if(active||closeBy&&started&&!game&&!tour)connect();
   if(!active&&!closeBy&&!hosted&&(ws||data)){const s=ws;ws=null;s?.close();data=null;animations.clear();layout='';slots.clear();paint(now)}
   group.visible=(active||closeBy)&&!game;
