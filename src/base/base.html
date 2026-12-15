@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>NITA After Hours</title>
+<title>NIT Agartala in the browser</title>
 <meta name="claude:search" content="A block-world explorer of the NIT Agartala campus that runs in a web browser, built from the NIT Agartala Minecraft world. Walk or fly around the campus in first person, jump to named buildings from a list or a map, switch between day, sunset and night, watch a sunset flyover tour of the landmarks, share a link to an exact spot, play badminton or table tennis against the computer in the sports hall, and break or place blocks. It looks like a voxel sandbox game with pixel-art block textures, a gradient sky with drifting blocky clouds, glowing lamps, reflective water, seated students, building name signs, a map overlay and a hotbar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
@@ -136,7 +136,7 @@ body.gaming.touch #gBtns{display:flex}body.gaming.touch #gHelp{display:none}
     <kbd>V / L / H</kbd><span>Sunset tour, copy a link to this exact spot, hide the controls for a photo</span>
     <kbd>Esc</kbd><span>Free the mouse</span>
   </div>
-  <div id="credit">World from <a href="https://github.com/pragyaangaur/NIT-Agartala-Minecraft">pragyaangaur/NIT-Agartala-Minecraft</a> (MIT). Map data © OpenStreetMap contributors, footprints from Microsoft Global ML Building Footprints (ODbL). Pixelify Sans font by the Pixelify Sans Project Authors (SIL OFL 1.1). Not affiliated with Mojang, Microsoft or NIT Agartala.</div>
+  <div id="credit">World from <a href="https://github.com/pragyaangaur/NIT-Agartala-Minecraft">pragyaangaur/NIT-Agartala-Minecraft</a> (MIT). Map data © OpenStreetMap contributors, footprints from Microsoft Global ML Building Footprints (ODbL). Not affiliated with Mojang, Microsoft or NIT Agartala.</div>
 </div>
 <div id="gHud"><span id="gScore"></span><small id="gInfo"></small></div>
 <div id="gMsg"></div>
@@ -804,11 +804,11 @@ function closePanels(){for(const id of['places','mapbox'])$(id).classList.remove
 function showIntro(v){$('intro').classList.toggle('show',v);if(v)$('go').textContent='Back to campus'}
 function toggleFly(){player.fly=!player.fly;player.v.set(0,0,0);if(player.fly)player.p.y+=EYE;else player.p.y-=EYE;$('bFly').textContent=player.fly?'Flying':'Walking';$('bFly').classList.toggle('on',player.fly)}
 function toggleNight(){tod=(tod+1)%TIMES.length;applyTime()}
-const nitaView=(x,y,z,yaw=0,pitch=0,fly=true,t)=>{if(fly!==player.fly)toggleFly();player.p.set(x,y,z);player.v.set(0,0,0);player.yaw=yaw;player.pitch=pitch;if(t!=null){tod=t;applyTime()}started=true;showIntro(false);closePanels()};
+window.nitaView=(x,y,z,yaw=0,pitch=0,fly=true,t)=>{if(fly!==player.fly)toggleFly();player.p.set(x,y,z);player.v.set(0,0,0);player.yaw=yaw;player.pitch=pitch;if(t!=null){tod=t;applyTime()}started=true;showIntro(false);closePanels()};
 function toggleMap(){const m=$('mapbox'),s=!m.classList.contains('show');closePanels();m.classList.toggle('show',s);$('bMap').classList.toggle('on',s);if(s&&locked)document.exitPointerLock()}
 function togglePlaces(){const m=$('places'),s=!m.classList.contains('show');closePanels();m.classList.toggle('show',s);$('bPlaces').classList.toggle('on',s);if(s&&locked)document.exitPointerLock()}
 // ---------- tour, share links, photo mode ----------
-const ART_URL='https://claude.ai/artifact/7JZASt5HW3fH12GJo4AeQZ';
+const ART_URL='https://claude.ai/artifact/YRX9PVP34aZWSSxMqMAjK2';
 const SHOTS=[
   {t:'Main Gate',s:'Gate No. 1, Jirania. The clock dome over the way in',a:[656,96,1735],b:[656,84,1668],l:[656,80,1633],tod:1},
   {t:'Knowledge Park',s:'The fountain, the statue and the Administrative Block',a:[548,98,1190],b:[580,86,1222],l:[593,80,1262],tod:1},

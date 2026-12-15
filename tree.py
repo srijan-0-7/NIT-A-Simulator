@@ -5,7 +5,6 @@ from pathlib import Path
 from websockets.exceptions import ConnectionClosed
 
 IST=timezone(timedelta(hours=5,minutes=30))
-BRANCHES=['CSE','ECE','EE','EIE','ME','CE','ChE','BT','PE','Physics','Chemistry','Mathematics','MBA','Faculty/Staff','Alumni','Other']
 def year(now):return datetime.fromtimestamp(now,IST).year
 def clean(v,n):
     if not isinstance(v,str):raise ValueError('Expected text.')
@@ -25,9 +24,6 @@ class Tree:
         CREATE TABLE IF NOT EXISTS votes(id INTEGER,actor TEXT,emoji INTEGER,PRIMARY KEY(id,actor));
         CREATE TABLE IF NOT EXISTS flags(id INTEGER,actor TEXT,reason TEXT,PRIMARY KEY(id,actor));
         """)
-        # older databases: add the branch column in place
-        if 'branch' not in [r[1] for r in self.db.execute('PRAGMA table_info(notes)')]:
-            with self.db:self.db.execute("ALTER TABLE notes ADD COLUMN branch TEXT DEFAULT ''")
         self.peers={}
         self.rev=self.version()
     def version(self):return self.db.execute('PRAGMA data_version').fetchone()[0]
@@ -37,7 +33,7 @@ class Tree:
         if yr not in years:yr=years[0]
         count=db.execute("SELECT COUNT(*) FROM notes WHERE yr=? AND state='live'",(yr,)).fetchone()[0]
         page=max(0,min(page,(count-1)//72))
-        rows=db.execute("""SELECT id,kind,body,author,branch,stamp,owner=? AS mine FROM notes WHERE yr=? AND state='live'
+        rows=db.execute("""SELECT id,kind,body,author,stamp,owner=? AS mine FROM notes WHERE yr=? AND state='live'
             ORDER BY id DESC LIMIT 72 OFFSET ?""",(actor,yr,page*72))
         notes=[dict(r,votes=[0,0,0],vote=-1) for r in rows]
         if notes:
@@ -54,14 +50,10 @@ class Tree:
                 k=d.get('kind')
                 if type(k)!=int or not 0<=k<7:raise ValueError('Pick an ornament.')
                 body=clean(d.get('body'),180)
-                # every message says who (a name, or anonymous on purpose) and which branch
-                if d.get('anon') not in (True,False):raise ValueError('Choose your name or anonymous.')
-                branch=d.get('branch')
-                if branch not in BRANCHES:raise ValueError('Pick your branch.')
-                author='' if k==6 or d.get('anon') else clean(d.get('author'),24)
+                author='' if k==6 or d.get('anon') is not False else clean(d.get('author'),24)
                 if db.execute('SELECT 1 FROM notes WHERE owner=? AND stamp>?',(actor,now-30)).fetchone():raise ValueError('Wait 30 seconds between ornaments.')
                 if db.execute('SELECT 1 FROM notes WHERE lower(body)=lower(?) AND stamp>?',(body,now-86400)).fetchone():raise ValueError('That message was already hung today.')
-                return db.execute('INSERT INTO notes(yr,stamp,kind,body,author,owner,branch) VALUES(?,?,?,?,?,?,?)',(year(now),int(now),k,body,author,actor,branch)).lastrowid
+                return db.execute('INSERT INTO notes(yr,stamp,kind,body,author,owner) VALUES(?,?,?,?,?,?)',(year(now),int(now),k,body,author,actor)).lastrowid
             i=d.get('id')
             if type(i)!=int or not 0<i<2**63:raise ValueError('Choose an ornament.')
             row=db.execute("SELECT * FROM notes WHERE id=? AND state='live'",(i,)).fetchone()

@@ -8,7 +8,6 @@ from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 from websockets.datastructures import Headers
 ROOT=Path(__file__).parent/'site'
-import lockdown, lightsout
 rooms={}
 clock=lambda: int(time.monotonic()*1000)
 LIVE={'bad','volley','tt'}
@@ -32,7 +31,7 @@ def asset(ws,req):
     return Response(200,'OK',h,raw)
 class Room:
     def __init__(self):
-        self.p={};self.lk=lockdown.Lobby(self);self.lo=lightsout.Rounds(self);self.matches={};self.cups={};self.week=time.strftime('%G-W%V',time.gmtime());self.rank={};self.inv={};self.party={};self.last={}
+        self.p={};self.matches={};self.cups={};self.week=time.strftime('%G-W%V',time.gmtime());self.rank={};self.inv={};self.party={};self.last={}
     def emit(self,t,**data):send(self.p,t,**data)
     def roster(self):
         self.emit('roster',players=list(self.p.values()),matches=list(self.matches.values()),rank=self.rank)
@@ -79,7 +78,6 @@ class Room:
         now=clock()
         week=time.strftime('%G-W%V',time.gmtime())
         if self.week!=week:self.rank.clear();self.week=week;self.roster()
-        self.lk.tick(now);self.lo.tick(now)
         for key,v in list(self.inv.items()):
             if now>v['expiry']:self.inv.pop(key)
         for m in list(self.matches.values()):
@@ -98,23 +96,11 @@ class Room:
     def act(self,w,d):
         a=self.p[w];i=a['id'];t=d.get('t');now=clock()
         if not isinstance(t,str):return
-        if t in lockdown.TYPES:return self.lk.act(w,a,t,d,now)
-        if t in lightsout.TYPES:return self.lo.act(w,a,t,d,now)
-        if now-self.last.get((i,t),-10000)<{'move':55,'chat':700,'invite':700,'hit':100,'snow':240,'snowhit':200}.get(t,180):return
-        if t not in ('move','chat','invite','hit','accept','leave','emote','ready','result','quitparty','ping','snow','snowhit'):return
+        if now-self.last.get((i,t),-10000)<{'move':55,'chat':700,'invite':700,'hit':100}.get(t,180):return
+        if t not in ('move','chat','invite','hit','accept','leave','emote','ready','result','quitparty','ping'):return
         self.last[i,t]=now
         m=self.match(i)
         if t=='ping':return send([w],'pong',now=now,stamp=d.get('stamp'))
-        if t=='snow':
-            o,v=d.get('o'),d.get('v')
-            ok=lambda q,lim:isinstance(q,list) and len(q)==3 and all(type(x) in (int,float) and abs(x)<lim for x in q)
-            if ok(o,5000) and ok(v,60) and math.dist(o,a['v'][:3])<8:
-                send([b for b,p in self.p.items() if b!=w and math.dist(p['v'][:3],o)<90],'snow',i=i,o=o,v=v)
-            return
-        if t=='snowhit':
-            b=self.find(d.get('to'))
-            if b and b!=w and math.dist(self.p[b]['v'][:3],a['v'][:3])<60:send([b],'snowhit',by=a['name'])
-            return
         if t=='move':
             v=d.get('v')
             if isinstance(v,list) and len(v)==4 and all(type(x) in (int,float) and abs(x)<5000 for x in v):a['v']=v
@@ -213,7 +199,6 @@ async def connect(ws):
     except (ValueError,KeyError,TypeError,TimeoutError,ConnectionClosed,OverflowError):pass
     finally:
         if room and ws in room.p:
-            room.lk.gone(room.p[ws]['id']);room.lo.gone(room.p[ws]['id'])
             i=room.p.pop(ws)['id'];m=room.match(i)
             if m:room.stop(m,'Player disconnected')
             room.last={k:v for k,v in room.last.items() if k[0]!=i}
@@ -221,7 +206,7 @@ async def connect(ws):
             if not room.p:rooms.pop(code,None)
 async def run():
     port=int(os.environ.get('PORT',8765))
-    async with serve(connect,os.environ.get('HOST','127.0.0.1'),port,process_request=asset,max_size=65536,compression=None,ping_interval=15,ping_timeout=15):
+    async with serve(connect,os.environ.get('HOST','127.0.0.1'),port,process_request=asset,max_size=2048,compression=None,ping_interval=15,ping_timeout=15):
         print('Campus running at http://127.0.0.1:'+str(port),flush=True)
         while True:
             await asyncio.sleep(.08)

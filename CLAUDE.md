@@ -33,7 +33,7 @@ python build/check.py      # must report 0 failed
 python dev/serve.py --debug
 ```
 Open http://127.0.0.1:8765/ and wait about 10 s for "Explore the campus". Test from the console with:
-- `nitaDbg` (from `dev/serve.py --debug` only) to drive games; `nitaView(x,y,z,yawRad,pitchRad,fly,tod)` places the camera from inside the page's code. `tod` is 0 day, 1 sunset, 2 night.
+- `nitaView(x,y,z,yawRad,pitchRad,fly,tod)` to place the camera. `tod` is 0 day, 1 sunset, 2 night.
 - `nitaDbg.startGame(nitaDbg.VENUES.find(v=>v.k==='cricket'),1)` to start a game. The second argument is the level: 0 Easy, 1 Normal, 2 Hard.
 - `nitaDbg.game` for live game state, and `nitaDbg.endGame(true)` to end it.
 - `nitaDbg.renderer.info.memory` for memory counts, and `dev/sims.js` for difficulty runs.

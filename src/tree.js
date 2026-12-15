@@ -6,7 +6,7 @@ const kp=(()=>{
  const pi=Math.PI,tau=2*pi;
  let key=preference('tree-key');
  if(!/^[a-f0-9]{48}$/.test(key||'')){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');remember('tree-key',key)}
- let swapAt=0,ws,data,offset=0,selected=null,kind=0,angle=0,target=0,oldTime=1,lastSec=-1,retry=0,lastClick=0,pending=false,layout='',lastYear=0;
+ let ws,data,offset=0,selected=null,kind=0,angle=0,target=0,oldTime=1,lastSec=-1,retry=0,lastClick=0,pending=false,layout='',lastYear=0;
  const meshes=[],slots=new Map(),ray=new THREE.Raycaster(),dummy=new THREE.Object3D(),animations=new Map();
  function shape(k){
   if(k===2)return new THREE.SphereGeometry(.53,16,12);
@@ -74,63 +74,27 @@ const kp=(()=>{
   for(const o of meshes)o.instanceMatrix.needsUpdate=true
  }
  function info(s){$('kpLive').textContent=s}
- // Two ways to reach the tree: the Python server (Play.cmd, Host-Friends.cmd), or, on the hosted page,
- // the page's shared document store. Both deliver the same view object to handle().
- const hosted=!!(window.claude&&typeof window.claude.use==='function');
- let store=null,storeState='',all=[],want={yr:0,page:0},lastAdd=0;
- const istYear=t=>new Date(t+19800000).getUTCFullYear();
- function deliver(){const now=istYear(Date.now()),years=[now,...[...new Set(all.map(n=>n.yr))].filter(y=>y<now).sort((a,b)=>b-a)];
-  const yr=years.includes(want.yr)?want.yr:now,list=all.filter(n=>n.yr===yr),pages=Math.max(1,Math.ceil(list.length/72)),page=Math.max(0,Math.min(want.page,pages-1));
-  handle({notes:list.slice(page*72,page*72+72),count:list.length,years,yr,page,wall:Date.now(),hosted:true})}
- function storeConnect(){if(storeState)return;storeState='loading';
-  const slow=setTimeout(()=>{if(storeState==='loading')info('The tree is taking a while to load…')},10000);
-  window.claude.use('db').then(db=>{
-   if(!db){storeState='off';clearTimeout(slow);info('Sign in to claude.ai to read and hang messages.');return}
-   store=db;
-   db.collection('tree').orderBy('stamp','desc').limit(1000).onSnapshot(snap=>{
-    if(!snap.metadata.fromCache){clearTimeout(slow);storeState='on'}
-    all=snap.docs.map(q=>{const v=q.data()||{};return{id:+v.n||0,kind:Math.max(0,Math.min(6,v.kind|0)),body:String(v.body||''),author:String(v.author||''),branch:String(v.branch||''),stamp:+v.stamp||0,yr:+v.yr||0,votes:[0,0,0],vote:-1,mine:false}}).filter(n=>n.id&&n.body);
-    deliver()},()=>{clearTimeout(slow);storeState='off';info('The tree could not be reached right now.')})
-  },()=>{storeState='off';info('The tree could not be reached right now.')})}
- const BRANCHES=[...$('kpBranch').options].map(o=>o.value).filter(Boolean);
- function storeSend(d){
-  if(d.op==='view'){want={yr:d.yr,page:d.page};deliver();return}
-  if(d.op!=='add')return handle({error:'Reactions and reports need the multiplayer server.'});
-  if(!store||storeState!=='on')return handle({error:'The tree is still loading.'});
-  const body=String(d.body||'').replace(/\s+/g,' ').trim(),author=String(d.author||'').replace(/\s+/g,' ').trim().slice(0,24);
-  if(!body||body.length>180)return handle({error:'Use 1–180 characters.'});
-  if(/https?:\/\/|www\.|(.)\1{11}/i.test(body))return handle({error:'Remove links or repeated characters.'});
-  if(!BRANCHES.includes(d.branch))return handle({error:'Pick your branch.'});
-  if(Date.now()-lastAdd<30000)return handle({error:'Wait 30 seconds between ornaments.'});
-  if(all.some(n=>n.body.toLowerCase()===body.toLowerCase()&&Date.now()/1000-n.stamp<86400))return handle({error:'That message was already hung today.'});
-  const n=Date.now()*10+Math.floor(Math.random()*10),k=d.kind|0;
-  store.collection('tree').doc('n'+n).set({n,kind:k,body,author:k===6||d.anon?'':author,branch:d.branch,stamp:Math.floor(Date.now()/1000),yr:istYear(Date.now())})
-   .then(()=>{lastAdd=Date.now();handle({ok:'add',new:n})})
-   .catch(e=>handle({error:e&&e.code==='invalid_argument'?'Only people with access to this page can hang messages.':e&&e.code==='quota_exceeded'?'The tree is full for now.':'Could not save. Please retry.'}))}
  function send(d){
-  if(hosted)return storeSend(d);
   if(ws?.readyState!==1){info('Reconnecting to the tree…');return}
   ws.send(JSON.stringify(d))
  }
  function connect(){
-  if(hosted)return storeConnect();
   if(ws||performance.now()<retry)return;
   const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/tree');
   s.onopen=()=>s.send(JSON.stringify({key}));
   s.onclose=()=>{if(ws===s){ws=null;retry=performance.now()+4000;info('Disconnected · retrying…');pending=false;$('kpSend').disabled=false}};
-  s.onmessage=e=>{if(ws===s)handle(JSON.parse(e.data))}
- }
- function handle(d){
+  s.onmessage=e=>{
+   if(ws!==s)return;
+   const d=JSON.parse(e.data);
    if(d.error||d.ok){
     pending=false;$('kpSend').disabled=false;
     if(d.error)return info(d.error);
-    if(d.new){selected=d.new;$('kpBody').value='';target=0;show('Read');info('Your ornament is on the tree.');if(slots.has(d.new))read(d.new,true)}
+    if(d.new){selected=d.new;$('kpBody').value='';target=0;show('Read');info('Your ornament is on the tree.')}
     if(d.ok==='report'){info('Report sent to the host.');$('kpReason').hidden=true}
     if(d.ok==='remove'){browse();info('Message removed.')}
     return
    }
    offset=d.wall-Date.now();
-   if(data&&d.yr===data.yr&&d.count>data.count&&d.page!==0){data.count=d.count;send({op:'view',yr:d.yr,page:0});return}
    if(!data||d.yr!==data.yr||d.page!==data.page){info('Select an ornament on the tree or in the list.');if(!selected)target=0}
    const ids=d.notes.map(n=>n.id).join(',');
    if(data&&data.yr===d.yr&&d.page===0&&data.page===0&&!reduceMotion){
@@ -141,12 +105,13 @@ const kp=(()=>{
    else for(const n of d.notes)slots.get(n.id).n=n;
    draw();
    if(selected&&!slots.has(selected))browse();else if(selected)read(selected,true)
+  }
  }
  function show(name){for(const n of ['Browse','Read','Write'])$('kp'+n).hidden=name!==n}
  function browse(){selected=null;show('Browse');paint(performance.now());$('kpReason').hidden=true}
  function draw(){
   const d=data,active=d.yr===d.years[0];
-  $('kpYear').textContent=d.yr;$('kpArchive').hidden=false;$('kpArchive').replaceChildren(...d.years.map(y=>new Option(y,y,false,y===d.yr)));
+  $('kpYear').textContent=d.yr;$('kpArchive').replaceChildren(...d.years.map(y=>new Option(y,y,false,y===d.yr)));
   $('kpAdd').disabled=!active;$('kpAdd').textContent=active?'+ Hang a message':'Archived tree';
   $('kpCount').textContent=d.count+' ornaments'+(d.count>72?' · page '+(d.page+1):'');
   $('kpPrev').hidden=!d.page;$('kpNext').hidden=(d.page+1)*72>=d.count;
@@ -160,27 +125,22 @@ const kp=(()=>{
   target=p.a;paint(performance.now());if(!refresh){$('kpReason').hidden=true;$('kpRemove').textContent='Remove'}
   $('kpType').textContent=icons[n.kind]+'  '+names[n.kind];
   $('kpText').textContent=n.body;
-  $('kpBy').textContent=(n.author||'Anonymous')+(n.branch?'  ·  '+n.branch:'')+'   ·   '+new Date(n.stamp*1000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'});
+  $('kpBy').textContent=(n.author||'Anonymous')+'   ·   '+new Date(n.stamp*1000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'});
   $('kpVotes').replaceChildren();
   ['❤️','😂','✨'].forEach((v,i)=>{const b=btn($('kpVotes'),v+' '+n.votes[i],()=>send({op:'vote',id,vote:n.vote===i?-1:i}));b.setAttribute('aria-pressed',n.vote===i);b.disabled=data.yr!==data.years[0]});
-  $('kpRemove').hidden=!n.mine;$('kpReport').hidden=!!n.mine||!!data.hosted;$('kpVotes').hidden=!!data.hosted
+  $('kpRemove').hidden=!n.mine;$('kpReport').hidden=!!n.mine
  }
- // snowflakes are always anonymous; otherwise the writer must pick a name or anonymous on purpose
- function anon(){$('kpUseName').disabled=kind===6;if(kind===6)$('kpAnon').checked=true;$('kpName').hidden=!$('kpUseName').checked}
+ function anon(){$('kpAnon').disabled=kind===6;if(kind===6)$('kpAnon').checked=true;$('kpName').hidden=$('kpAnon').checked}
  names.forEach((name,i)=>btn($('kpKinds'),icons[i]+' '+name,()=>{kind=i;anon();Array.from($('kpKinds').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}));
- $('kpAnon').onchange=$('kpUseName').onchange=anon;$('kpBranch').value=preference('tree-branch')||'';
- $('kpAdd').onclick=()=>{if(!data)return;show('Write');$('kpKinds').children[kind].click();$('kpName').value=byId(myId)?.name||$('nick').value||'';$('kpUseName').checked=$('kpAnon').checked=false;anon();info('Sign with your name or as anonymous, and pick your branch.')};
- $('kpWrite').onsubmit=e=>{e.preventDefault();if(pending||(!hosted&&ws?.readyState!==1))return;
-  const named=$('kpUseName').checked;if(!named&&!$('kpAnon').checked)return info('Choose: sign with your name, or anonymous.');
-  if(named&&!$('kpName').value.trim())return info('Type your name, or choose anonymous.');if(!$('kpBranch').value)return info('Pick your branch.');
-  remember('tree-branch',$('kpBranch').value);pending=true;$('kpSend').disabled=true;
-  send({op:'add',kind,body:$('kpBody').value,author:named?$('kpName').value:'',anon:!named,branch:$('kpBranch').value})};
+ $('kpAnon').onchange=anon;
+ $('kpAdd').onclick=()=>{if(!data)return;show('Write');$('kpKinds').children[kind].click();$('kpName').value=byId(myId)?.name||$('nick').value||'';info('One message every 30 seconds.')};
+ $('kpWrite').onsubmit=e=>{e.preventDefault();if(pending||ws?.readyState!==1)return;pending=true;$('kpSend').disabled=true;send({op:'add',kind,body:$('kpBody').value,author:$('kpName').value,anon:$('kpAnon').checked})};
  for(const b of root.querySelectorAll('.kpBack'))b.onclick=()=>{browse();info('Choose an ornament.')};
  $('kpReport').onclick=()=>$('kpReason').hidden=false;
  $('kpConfirm').onclick=()=>send({op:'report',id:selected,reason:$('kpWhy').value});
  $('kpRemove').onclick=()=>{if($('kpRemove').textContent==='Confirm')send({op:'remove',id:selected});else $('kpRemove').textContent='Confirm'};
  $('kpArchive').onchange=()=>send({op:'view',yr:+$('kpArchive').value,page:0});
- for(const [id,dir] of [['kpPrev',-1],['kpNext',1]])$(id).onclick=()=>{swapAt=performance.now();send({op:'view',yr:data.yr,page:data.page+dir})};
+ for(const [id,dir] of [['kpPrev',-1],['kpNext',1]])$(id).onclick=()=>send({op:'view',yr:data.yr,page:data.page+dir});
  $('kpLeft').onclick=()=>target-=pi/2;$('kpRight').onclick=()=>target+=pi/2;
  const near=()=>player.p.distanceToSquared(center)<26*26;
  function open(id){
@@ -224,10 +184,8 @@ const kp=(()=>{
   const active=opened(),closeBy=near();
   prompt.hidden=!(closeBy&&started&&!panelOpen()&&!game&&!tour&&!current);
   if(active||closeBy&&started&&!game&&!tour)connect();
-  if(!active&&!closeBy&&!hosted&&(ws||data)){const s=ws;ws=null;s?.close();data=null;animations.clear();layout='';slots.clear();paint(now)}
-  group.visible=(active||closeBy)&&!game;
-  // more than 72 messages: while nobody reads or writes, swap in the next 72 every 30 seconds and loop
-  if(data&&data.count>72&&now-swapAt>30000&&(!active||!$('kpBrowse').hidden)&&!selected){swapAt=now;const pages=Math.ceil(data.count/72);send({op:'view',yr:data.yr,page:(data.page+1)%pages})}
+  if(!active&&!closeBy&&(ws||data)){const s=ws;ws=null;s?.close();data=null;animations.clear();layout='';slots.clear();paint(now)}
+  group.visible=(active||closeBy)&&festive&&!game;
   if(active){
    const small=innerWidth<=720;
    angle+=Math.atan2(Math.sin(target-angle),Math.cos(target-angle))*(reduceMotion?1:1-Math.exp(-dt*6));

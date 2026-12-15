@@ -25,9 +25,9 @@ Under People choose a sport and Challenge. Accept within 30 seconds. Both courts
 
 This build is for trusted friends. Anyone with the tunnel URL can visit. Rooms use guest names and invite codes, with no real identity verification or moderation service. Keep personal information out of chat. Social state lives in server memory. Challenge results are client reported. The 24-player room limit is a cap, not a tested capacity. World edits remain local. Rejoining after a disconnect creates a fresh guest. No story chapters or shared tree messages are included.
 
-## Performance
+## Performance and QA
 
-Auto quality adjusts the pixel budget after sustained frame time changes. High detail raises the ceiling. Battery saver and Near view reduce load. Give terrain a few seconds to stream after teleporting. If WebGL is unavailable, check hardware acceleration. The game requires a modern browser with DecompressionStream, WebGL and Web Workers for best results.
+More → FPS toggles a rolling frame rate and draw count. Auto quality adjusts the pixel budget after sustained frame time changes. High detail raises the ceiling. Battery saver and Near view reduce load. Give terrain a few seconds to stream after teleporting. If WebGL is unavailable, check hardware acceleration. The game requires a modern browser with DecompressionStream, WebGL and Web Workers for best results.
 
 Run python build/build.py to regenerate site/index.html after changes to src. python build/check.py requires Node.js. python test_online.py runs the network and tile tests. See PLAYTEST.md for the release checklist. Earlier handover notes describe the original project.
 
@@ -35,9 +35,9 @@ Original campus world and credits remain in the in-game controls panel. Three.js
 
 ## Tree of NITA
 
-Approach the Knowledge Park tree and press Y. (The title-screen shortcut is hidden for now; its button is still in src/club.html with the hidden attribute.) Every new message needs a choice of your name or anonymous, plus your branch; it appears on the tree for everyone at once, with Festive on or off. Select a 3D ornament or its entry in the list to read it. With more than 72 messages the tree rotates through all of them every 30 seconds; Newer and Older in the list reach every message. Rotate using the arrows. Each page displays 72 ornaments across four sides. Choose a year to browse earlier messages. A one-minute lighting sequence starts at midnight IST every day.
+Select Tree of NITA on the title screen or approach the Knowledge Park tree and press Y. Select a 3D ornament or its entry in the list to read it. Rotate using the arrows. Each page displays 72 ornaments across four sides. Choose a year to browse earlier messages. A one-minute lighting sequence starts at midnight IST every day.
 
-On the hosted claude.ai page the tree keeps messages in the page's own shared storage: people signed in with access to the page can hang messages, and reactions and reports need the Python server. With the Python server, it needs WebSocket upgrades for /tree as well as /live. Everyone on this server shares the tree, even players in private rooms and solo explorers. Gift notes are public. All seven types support anonymous posting. Snowflakes are always anonymous. Other named messages use an unverified display name. Anonymous notes store no author name. A hash of a random browser key links notes, reports and reactions for ownership and throttling. This is pseudonymous, and clearing browser storage loses deletion access. Use HTTPS for remote play.
+This feature needs the Python server with WebSocket upgrades for /tree as well as /live. Everyone on this server shares the tree, even players in private rooms and solo explorers. Gift notes are public. All seven types support anonymous posting. Snowflakes are always anonymous. Other named messages use an unverified display name. Anonymous notes store no author name. A hash of a random browser key links notes, reports and reactions for ownership and throttling. This is pseudonymous, and clearing browser storage loses deletion access. Use HTTPS for remote play.
 
 The SQLite database defaults to tree.sqlite3 beside server.py. Set NITA_TREE_DB to a persistent writable path for hosted use. Back up with SQLite's backup API. Exclude the database and its journal files from distribution. Years roll over on 1 January IST. Earlier years are read-only except reporting, moderation and author removal. The archive lasts only as long as the database and backups.
 
@@ -52,28 +52,3 @@ Use a second terminal in the project directory, with the same NITA_TREE_DB setti
 Three distinct browser keys reporting a message automatically hide it for review. Restore clears its reports. Author removal clears the text and name and cannot be undone through moderation. Browser-based limits allow one post per 30 seconds and one active reaction per message. Duplicate messages within 24 hours, common web links and long repeated characters are rejected. These controls can be bypassed with fresh browser identities. Review reports regularly and use stronger identity controls before an unrestricted launch.
 
 Run python -B -m unittest test_tree test_online for the isolated tests. Tests never use the real archive.
-
-## Lockdown
-
-Open Games (G) and choose Lockdown, or press Lockdown in the Online panel. Pick a building, the player
-count (4 to 10), impostors and timers.
-
-* Play with bots works offline and on static hosts.
-* Quick match needs the Python server: everyone in the room who presses it within 12 seconds is matched,
-  and bots fill the remaining seats (6 by default). Start with my party puts your whole party in one match.
-* Controls: WASD or arrows to move, E use, R report, Q freeze, V vent (A/D to switch duct), F sabotage,
-  M map, Esc menu. Phones get a joystick and on-screen buttons.
-
-The first player in an online match hosts it: their browser runs the game and the server relays it.
-If the host leaves, the match ends. The host's browser knows every role, so play with people you trust.
-Run `node dev/lockdown_sim.js 200` for bot-only regression matches and `python -B -m unittest test_lockdown`
-for the matchmaking tests.
-
-## Lights Out and the Snow Park
-
-* Lights Out: open Games (G) or Online and choose Lights Out. Online, a round starts when 4 people in the
-  room join, or 15 seconds after the first with at least 2. One seeker per four players. Hide for 45
-  seconds; seekers tag with E within 3 blocks; tagged players seek too. Hiders sparkle every 30 seconds.
-  The round lasts 5 minutes. Play stays inside central campus, on foot. Solo practice hides six students.
-* Snowballs: press T (or Throw on phones) anywhere on campus. Hit other players, campus students or the Snow Park snowmen around the Tree of NITA.
-* Tests: `python -B -m unittest test_lightsout` covers rounds, tags, sparkles and wins.

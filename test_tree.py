@@ -14,7 +14,7 @@ class TreeTests(unittest.TestCase):
         self.t.db.close()
         self.temp.cleanup()
     def add(self,k=0,actor='one',body='Good luck',anon=False):
-        return self.t.change(actor,dict(op='add',kind=k,anon=anon,author='Private Name',body=body,branch='CSE'),self.now)
+        return self.t.change(actor,dict(op='add',kind=k,anon=anon,author='Private Name',body=body),self.now)
     def view(self,actor='two',yr=0,page=0,after=0):
         return self.t.view(actor,yr,page,self.now+after)
     def test_archive_and_restart(self):
@@ -57,24 +57,6 @@ class TreeTests(unittest.TestCase):
         self.t.change('one',dict(op='remove',id=i),self.now)
         self.t.moderate(i,'live')
         self.assertEqual(self.view()['count'],0)
-    def test_name_choice_and_branch(self):
-        base=dict(op='add',kind=0,body='Hello campus')
-        with self.assertRaises(ValueError):self.t.change('a',dict(base,anon=False,author='Riya'),self.now)
-        with self.assertRaises(ValueError):self.t.change('a',dict(base,branch='CSE',author='Riya'),self.now)
-        with self.assertRaises(ValueError):self.t.change('a',dict(base,branch='Underwater',anon=True),self.now)
-        with self.assertRaises(ValueError):self.t.change('a',dict(base,branch='CSE',anon=False,author=''),self.now)
-        self.t.change('a',dict(base,branch='ME',anon=False,author='Riya'),self.now)
-        self.t.change('b',dict(base,body='Second',branch='Alumni',anon=True),self.now)
-        notes=self.view()['notes']
-        self.assertEqual([(n['author'],n['branch']) for n in notes],[('','Alumni'),('Riya','ME')])
-    def test_old_database_gets_branch_column(self):
-        import sqlite3
-        p=Path(self.temp.name)/'old.sqlite3';db=sqlite3.connect(p)
-        db.executescript("CREATE TABLE notes(id INTEGER PRIMARY KEY,yr INTEGER,stamp INTEGER,kind INTEGER,body TEXT,author TEXT,owner TEXT,state TEXT DEFAULT 'live');")
-        db.execute("INSERT INTO notes(yr,stamp,kind,body,author,owner) VALUES(2026,?,0,'Old wish','Old','x')",(int(self.now),));db.commit();db.close()
-        t=tree.Tree(p)
-        try:self.assertEqual(t.view('y',0,0,self.now)['notes'][0]['branch'],'')
-        finally:t.db.close()
     def test_pages(self):
         for i in range(75):self.add(i%7,str(i),'Note '+str(i))
         self.assertEqual(len(self.view()['notes']),72)
@@ -90,7 +72,7 @@ class SharedTests(unittest.IsolatedAsyncioTestCase):
                 async with open_tree() as a,open_tree() as b,asyncio.timeout(5):
                     for ws,key in [(a,'a'),(b,'b')]:
                         await ws.send(json.dumps({'key':key*48}));await ws.recv()
-                    await a.send(json.dumps(dict(op='add',kind=0,body='Test wish',anon=True,author='PERSONAL',branch='ECE')))
+                    await a.send(json.dumps(dict(op='add',kind=0,body='Test wish',anon=True,author='PERSONAL')))
                     self.assertEqual(json.loads(await a.recv())['ok'],'add')
                     self.assertTrue(json.loads(await a.recv())['notes'][0]['mine'])
                     text=await b.recv()

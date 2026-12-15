@@ -22,13 +22,3 @@ body.treeOpen :is(#tools,#hud,#touch,#bar,#cross,#playPrompt,#kpPrompt){display:
 #kpBy{overflow-wrap:anywhere}#kpVotes button{flex:1}
 @media(max-width:720px){#kp{width:96vw;right:2vw;top:auto;transform:none;bottom:1vh;max-height:49dvh;padding:13px}#kp h2{font-size:24px;margin:0}#kpList{max-height:18vh}#kpKinds{grid-template-columns:repeat(2,1fr)}#quick{flex-wrap:wrap}}
 @media(max-height:500px) and (min-width:721px){#kp{padding:12px}#kpList{max-height:25vh}}
-/* sign-as choice: two segmented buttons in the panel's own style */
-#kp .kpWho{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px}
-#kp .kpWho label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px solid #ffffff24;border-radius:8px;background:#ffffff0d;color:#fff9e4;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
-#kp .kpWho input{position:absolute;opacity:0;pointer-events:none}
-#kp .kpWho label:has(input:checked){border-color:#ffe09a;background:#ffe09722;color:#ffe9b0}
-#kp .kpWho label:has(input:focus-visible){outline:2px solid #ffe09a;outline-offset:2px}
-#kp .kpWho label:has(input:disabled){opacity:.45;cursor:default}
-#kp .kpBranch{display:flex;flex-direction:column;gap:5px;margin:8px 0 4px;letter-spacing:1.8px;font:700 10px "Segoe UI";color:#f0d794;text-transform:uppercase}
-#kp .kpBranch select{width:100%;letter-spacing:0;text-transform:none;font:600 14px "Segoe UI",sans-serif}
-#kp #kpWrite>p:first-child,#kp #kpWrite>p:nth-of-type(2){letter-spacing:1.8px;font:700 10px "Segoe UI";color:#f0d794;text-transform:uppercase;margin:12px 0 6px}
